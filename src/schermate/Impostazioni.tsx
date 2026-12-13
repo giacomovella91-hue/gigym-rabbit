@@ -192,7 +192,7 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onImporta,
         {confermaAzzera ? (
           <div className="impostazioni__azioni anim-comparsa" role="group" aria-label="Conferma">
             <p>
-              Cancellare {sessioniTesto(attuali.sessioni)} e l'album? Non si può annullare.
+              Cancellare {sessioniTesto(attuali.sessioni)}, esercizi salvati e album? Non si può annullare.
             </p>
             <button className="pulsante-secondario avanzate__pericolo" type="button" onClick={azzera}>
               Cancella tutto

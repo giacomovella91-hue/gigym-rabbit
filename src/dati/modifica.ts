@@ -50,9 +50,9 @@ export function cambiaObiettivo(dati: Dati, nuovo: Pick<Obiettivo, 'corsa' | 'pa
 }
 
 /**
- * Ricomincia da zero: via allenamenti e album, il coniglio riparte oggi dallo stato iniziale.
- * Restano l'obiettivo di oggi e i nomi degli esercizi.
+ * Ricomincia da zero: via allenamenti, esercizi salvati e album; il coniglio riparte oggi
+ * dallo stato iniziale. Resta solo l'obiettivo di oggi.
  */
 export function ricomincia(dati: Dati, oggi: string): Dati {
-  return { ...datiIniziali(oggi, obiettivoAl(dati, oggi)), catalogoEsercizi: [...dati.catalogoEsercizi] };
+  return datiIniziali(oggi, obiettivoAl(dati, oggi));
 }
