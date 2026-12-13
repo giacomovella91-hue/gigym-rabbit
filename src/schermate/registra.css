@@ -81,6 +81,7 @@
 .foglio__domanda {
   font-size: 22px;
   font-weight: 700;
+  outline: none;
 }
 
 /* Scelte grandi, un tocco e si va avanti */

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { eliminaSessione, modificaSessione } from '../dati/modifica';
 import { registraSessione } from '../dati/registra';
 import { nuovoId, ultimiValoriEsercizio, ultimoTipo, valoriProposti } from '../dati/sessioni';
@@ -85,6 +85,18 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
 
   const passi = passiPer(tipo);
   const indice = passi.indexOf(passo);
+  const domanda = useRef<HTMLHeadingElement>(null);
+
+  // A ogni passo il lettore di schermo parte dalla domanda.
+  useEffect(() => {
+    domanda.current?.focus({ preventScroll: true });
+  }, [passo]);
+
+  // Alla chiusura il focus torna dove era (es. il pulsante Registra).
+  useEffect(() => {
+    const prima = document.activeElement as HTMLElement | null;
+    return () => prima?.focus?.({ preventScroll: true });
+  }, []);
 
   // Niente scorrimento della pagina sotto il pannello; Esc chiude.
   useEffect(() => {
@@ -519,7 +531,7 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
           </button>
         </header>
         <div key={passo} className="foglio__corpo anim-comparsa">
-          <h2 id="t-passo" className="foglio__domanda">
+          <h2 id="t-passo" ref={domanda} tabIndex={-1} className="foglio__domanda">
             {modifica && passo === 'riepilogo' ? 'Modifica allenamento' : DOMANDE[passo]}
           </h2>
           {contenuto}

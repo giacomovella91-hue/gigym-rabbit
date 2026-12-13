@@ -29,12 +29,59 @@
   gap: 4px;
 }
 
-.home__nome {
-  font-size: 24px;
-  font-weight: 700;
+.home__stato {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin-bottom: -8px;
 }
 
+.home__nome {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.home__nuovo {
+  color: var(--oro);
+}
+
 .home__piede {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
   margin-top: auto;
+}
+
+/* Riquadro dopo il salvataggio: punti, tipo, Modifica e Annulla */
+.home__salvato {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 10px 14px;
+  border-color: var(--oro);
+}
+
+.home__salvato-testo {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.home__punti {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  color: var(--oro);
+}
+
+.home__azione {
+  width: auto;
+  min-height: var(--tocco-min);
+  padding: 0 12px;
+}
+
+.home__avviso {
+  padding: 12px 14px;
+  color: var(--testo-2);
 }

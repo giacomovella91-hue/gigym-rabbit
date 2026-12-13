@@ -93,3 +93,13 @@
 .statistiche__esito {
   border-color: var(--argento);
 }
+
+.storico__titolo {
+  display: flex;
+  justify-content: space-between;
+}
+
+.storico__avviso {
+  padding: 12px 14px;
+  border-color: var(--argento);
+}

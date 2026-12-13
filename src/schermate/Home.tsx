@@ -1,41 +1,104 @@
 import { useEffect, useState } from 'react';
-import { PannelloConiglio } from '../coniglio/Coniglio';
+import { Coniglio, PannelloConiglio } from '../coniglio/Coniglio';
 import { stato as statoConiglio } from '../coniglio/stati';
+import type { EsitoRegistrazione } from '../dati/registra';
 import { settimanaCorrente } from '../dati/sessioni';
-import type { Dati } from '../dati/tipi';
+import { NOMI_TIPO, type Dati, type Sessione } from '../dati/tipi';
 import { confronta, leggiVista, salvaVista } from '../dati/vista';
 import type { RisultatoForma } from '../modello/forma';
 import { BarraStati } from '../ui/BarraStati';
 import { useConteggio, useMenoMovimento } from '../ui/movimento';
+import { Pioggia } from '../ui/Pioggia';
 import { Settimana } from '../ui/Settimana';
-import { dataLunga, daGiornoLocale } from '../util/data';
+import { tocco } from '../ui/tattile';
+import { dataBreve, dataLunga, daGiornoLocale } from '../util/data';
+import { aggiungiGiorni } from '../util/giorni';
+import { puntiTesto } from '../util/testi';
 import './home.css';
 
 interface Props {
   dati: Dati;
   oggi: string;
   forma: RisultatoForma;
-  /** Giorno di una sessione appena salvata: la sua casella fa uno scatto. */
-  appenaSalvata: string | null;
+  /** Allenamento appena salvato: il coniglio festeggia qui, nella Home. */
+  festa: EsitoRegistrazione | null;
+  /** Una riga dopo una modifica o un annullamento. */
+  avviso: string | null;
   onRegistra: () => void;
   onStatistiche: () => void;
+  onModifica: (s: Sessione) => void;
+  onAnnulla: (s: Sessione) => void;
 }
 
+// salto → conta → (sagoma → flash →) rivela → fine
+type Fase = 'salto' | 'conta' | 'sagoma' | 'flash' | 'rivela' | 'fine';
+const ORDINE: Fase[] = ['salto', 'conta', 'sagoma', 'flash', 'rivela', 'fine'];
+const dopoDi = (f: Fase, g: Fase) => ORDINE.indexOf(f) >= ORDINE.indexOf(g);
 
-export function Home({ dati, oggi, forma, appenaSalvata, onRegistra, onStatistiche }: Props) {
-  const s = statoConiglio(forma.livello);
+function sequenza(sblocco: boolean, cambioStato: boolean): [Fase, number][] {
+  const s: [Fase, number][] = [['conta', 750]];
+  if (sblocco) s.push(['sagoma', 1950], ['flash', 2850], ['rivela', 3100], ['fine', 3550]);
+  else if (cambioStato) s.push(['rivela', 1950], ['fine', 2350]);
+  else s.push(['fine', 1950]);
+  return s;
+}
+
+export function Home({ dati, oggi, forma, festa, avviso, onRegistra, onStatistiche, onModifica, onAnnulla }: Props) {
   const settimana = settimanaCorrente(dati, oggi);
   const menoMovimento = useMenoMovimento();
 
+  // Festa dopo un salvataggio
+  const effetto = festa?.effetto ?? null;
+  const sblocco = (festa?.statiSbloccati.length ?? 0) > 0;
+  const cambioStato = !!effetto && effetto.livelloDopo !== effetto.livelloPrima;
+  const [fase, setFase] = useState<Fase>(festa && !menoMovimento ? 'salto' : 'fine');
+  useEffect(() => {
+    if (!festa || menoMovimento) return;
+    const timer = sequenza(sblocco, cambioStato).map(([f, ms]) => setTimeout(() => setFase((x) => (dopoDi(x, f) ? x : f)), ms));
+    return () => timer.forEach(clearTimeout);
+  }, [festa, sblocco, cambioStato, menoMovimento]);
+  useEffect(() => {
+    // il tocco tattile allo sblocco: funziona solo se il sistema lo consente fuori da un gesto
+    if (fase === 'rivela' && sblocco) tocco();
+  }, [fase, sblocco]);
+  const finito = fase === 'fine';
+  const rivelato = dopoDi(fase, 'rivela');
+
   // Cosa è cambiato dall'ultima volta che ha visto la Home (solo se la forma è scesa).
-  const [confronto, setConfronto] = useState(() => confronta(leggiVista(), forma, oggi));
+  const [confronto, setConfronto] = useState(() => (festa ? null : confronta(leggiVista(), forma, oggi)));
   useEffect(() => {
     // anche a app aperta, se cambia il giorno
-    setConfronto((c) => confronta(leggiVista(), forma, oggi) ?? c);
+    if (!festa) setConfronto((c) => confronta(leggiVista(), forma, oggi) ?? c);
     salvaVista({ data: oggi, forma: forma.forma, livello: forma.livello });
-  }, [forma, oggi]);
+  }, [forma, oggi, festa]);
 
-  const formaMostrata = useConteggio(confronto?.formaPrima ?? forma.forma, forma.forma, true, 1200, menoMovimento);
+  const formaCalo = useConteggio(confronto?.formaPrima ?? forma.forma, forma.forma, true, 1200, menoMovimento);
+  const formaFesta = useConteggio(
+    effetto?.formaPrima ?? forma.forma,
+    effetto?.formaDopo ?? forma.forma,
+    dopoDi(fase, 'conta'),
+    900,
+    finito,
+  );
+  const formaMostrata = effetto ? formaFesta : formaCalo;
+  const livelloMostrato = effetto && !rivelato ? effetto.livelloPrima : forma.livello;
+  const s = statoConiglio(livelloMostrato);
+
+  let coniglio;
+  if (effetto && !finito) {
+    if (fase === 'sagoma' || fase === 'flash')
+      coniglio = <Coniglio livello={effetto.livelloDopo} sagoma animazione="nessuna" className="anim-lampeggio" />;
+    else if (fase === 'salto') coniglio = <Coniglio livello={effetto.livelloPrima} className="anim-salto" />;
+    else if (fase === 'rivela') coniglio = <Coniglio livello={effetto.livelloDopo} className="anim-comparsa" />;
+  }
+
+  const giorno = festa
+    ? festa.sessione.data === oggi
+      ? 'oggi'
+      : festa.sessione.data === aggiungiGiorni(oggi, -1)
+        ? 'ieri'
+        : dataBreve(festa.sessione.data)
+    : '';
 
   return (
     <main className="schermata">
@@ -48,16 +111,31 @@ export function Home({ dati, oggi, forma, appenaSalvata, onRegistra, onStatistic
         </div>
       </header>
 
-      <PannelloConiglio livello={forma.livello} forma={formaMostrata} onPancia={onStatistiche} />
+      <PannelloConiglio
+        livello={livelloMostrato}
+        forma={formaMostrata}
+        coniglio={coniglio}
+        classeForma={effetto && finito && !menoMovimento ? 'anim-scatto' : undefined}
+        onPancia={finito ? onStatistiche : () => setFase('fine')}
+      >
+        {effetto && (fase === 'salto' || fase === 'conta') ? <Pioggia /> : null}
+        {fase === 'flash' && <div className="flash" />}
+      </PannelloConiglio>
 
-      <h1 className="home__nome">{s.nome}</h1>
+      <div className="home__stato">
+        <h1 className="home__nome">{s.nome}</h1>
+        {sblocco && rivelato && <span className="etichetta home__nuovo anim-comparsa">Nuovo stato · {livelloMostrato}/20</span>}
+      </div>
 
       <BarraStati
-        livello={forma.livello}
-        forma={forma.forma}
-        formaDa={confronto && !menoMovimento ? confronto.formaPrima : undefined}
+        livello={livelloMostrato}
+        forma={effetto && finito ? effetto.formaDopo : forma.forma}
+        formaDa={
+          menoMovimento ? undefined : effetto ? (finito && !cambioStato ? effetto.formaPrima : undefined) : confronto?.formaPrima
+        }
         prossimaSoglia={forma.prossimaSoglia}
-        nota={confronto?.testo}
+        nota={effetto ? undefined : confronto?.testo}
+        evidenzia={effetto && finito && cambioStato ? forma.livello : undefined}
       />
 
       <Settimana
@@ -65,10 +143,35 @@ export function Home({ dati, oggi, forma, appenaSalvata, onRegistra, onStatistic
         oggi={oggi}
         fatte={settimana.fatte}
         obiettivo={settimana.obiettivo}
-        appena={appenaSalvata}
+        appena={festa && finito ? festa.sessione.data : null}
       />
 
       <div className="home__piede">
+        {festa && (
+          <section
+            className={`card home__salvato ${finito ? 'anim-comparsa' : 'nascosto'}`}
+            role="status"
+            aria-label="Allenamento salvato"
+          >
+            <span className="home__salvato-testo">
+              <span className="home__punti">{puntiTesto(effetto!.delta)}</span>
+              <span>
+                {NOMI_TIPO[festa.sessione.tipo]} · {giorno}
+              </span>
+            </span>
+            <button type="button" className="pulsante-secondario home__azione" onClick={() => onModifica(festa.sessione)}>
+              Modifica
+            </button>
+            <button type="button" className="pulsante-secondario home__azione" onClick={() => onAnnulla(festa.sessione)}>
+              Annulla
+            </button>
+          </section>
+        )}
+        {!festa && avviso && (
+          <p className="card home__avviso anim-comparsa" role="status">
+            {avviso}
+          </p>
+        )}
         <button className="pulsante-principale" type="button" onClick={onRegistra}>
           Registra allenamento
         </button>

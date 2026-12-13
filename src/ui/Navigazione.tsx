@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Casa, Grafico, Griglia, Ingranaggio } from './icone';
+import { Casa, Elenco, Grafico, Griglia, Ingranaggio } from './icone';
 import './navigazione.css';
 
-export type Scheda = 'home' | 'statistiche' | 'album' | 'impostazioni';
+export type Scheda = 'home' | 'storico' | 'statistiche' | 'album' | 'impostazioni';
 
 const SCHEDE: { id: Scheda; nome: string; icona: ReactNode }[] = [
   { id: 'home', nome: 'Home', icona: <Casa /> },
+  { id: 'storico', nome: 'Storico', icona: <Elenco /> },
   { id: 'statistiche', nome: 'Statistiche', icona: <Grafico /> },
   { id: 'album', nome: 'Album', icona: <Griglia /> },
   { id: 'impostazioni', nome: 'Impostazioni', icona: <Ingranaggio /> },

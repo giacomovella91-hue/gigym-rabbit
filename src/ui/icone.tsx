@@ -74,3 +74,10 @@ export const Chiudi = () => (
     <path d="M6 6l12 12M18 6L6 18" />
   </Icona>
 );
+
+export const Elenco = () => (
+  <Icona>
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth={2.5} />
+  </Icona>
+);

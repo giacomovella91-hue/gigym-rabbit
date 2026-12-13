@@ -84,7 +84,7 @@ interface Dati {
 
 ## Schermate
 
-Navigazione: una barra fissa in basso, sempre visibile, con Home, Statistiche, Album e Impostazioni. La Home è il centro. La registrazione si apre in un pannello sopra la schermata.
+Navigazione: una barra fissa in basso, sempre visibile, con Home, Storico, Statistiche, Album e Impostazioni. La Home è il centro. La registrazione si apre in un pannello sopra la schermata.
 
 1. **Home**
    - In alto: il marchio GIGYM RABBIT e la data.
@@ -101,18 +101,16 @@ Navigazione: una barra fissa in basso, sempre visibile, con Home, Statistiche, A
    - Per i pesi: lista di esercizi. Lei li aggiunge e li sceglie dal suo catalogo, e serie e ripetizioni sono già compilate con i valori dell'ultima volta. Niente kg.
    - Per la corsa: km, facoltativi.
    - Pulsante "Salva e nutri il coniglio".
-3. **Dopo il salvataggio**
+3. **Dopo il salvataggio**, nella Home (nessuna schermata a parte)
    - Usa `effettoSessione`.
-   - Mostra il coniglio che festeggia, i punti guadagnati ("+6,4") e la forma che passa da prima a dopo.
-   - Se è stato sbloccato un nuovo stato, l'animazione di scoperta e "Nuovo stato sbloccato: Albero · 13 / 20".
-   - Sotto, la sagoma del prossimo stato come "Prossimo stato: ???", con la barra e "Mancano 2 punti".
-   - L'album, per esempio 13 / 20.
-   - Pulsante "Torna al coniglio".
+   - Il pannello si chiude e il coniglio festeggia nella Home: salto, forma che sale da prima a dopo, barra che si riempie.
+   - Se è stato sbloccato un nuovo stato, l'animazione di scoperta e "Nuovo stato · 13/20" accanto al nome.
+   - Un riquadro con i punti ("+6,6"), tipo e giorno, e i pulsanti Modifica e Annulla (Annulla elimina subito l'allenamento appena salvato).
+   - **Storico:** tutti gli allenamenti per settimana; toccandone uno si modifica o si elimina (con conferma).
 4. **Statistiche**
    - Curva di forma delle ultime 12 settimane, presa dallo storico.
    - Allenamenti contro obiettivo nelle ultime 8 settimane, corsa e palestra affiancate.
    - Record della corsa: passo migliore e distanza più lunga, se ci sono i km.
-   - Ultime sessioni, che si possono modificare ed eliminare. L'eliminazione chiede conferma.
 5. **Album:** 20 caselle. Gli stati scoperti mostrano sprite, nome e data della scoperta; gli altri solo la sagoma e "???".
 6. **Impostazioni**
    - Obiettivo settimanale: corsa e palestra, da 0 a 7 ciascuno, totale almeno 1.

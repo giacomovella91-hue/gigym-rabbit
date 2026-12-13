@@ -41,6 +41,6 @@ export function confronta(prima: Vista | null, ora: { forma: number }, oggi: str
   if (calo < 1) return null;
   let giorni = 0;
   while (giorni < 400 && aggiungiGiorni(oggi, -giorni) > prima.data) giorni++;
-  const quando = giorni <= 0 ? 'da prima' : giorni === 1 ? 'da ieri' : `in ${giorni} giorni`;
+  const quando = giorni <= 0 ? 'oggi' : giorni === 1 ? 'da ieri' : `in ${giorni} giorni`;
   return { formaPrima: prima.forma, testo: `−${calo} forma ${quando}` };
 }

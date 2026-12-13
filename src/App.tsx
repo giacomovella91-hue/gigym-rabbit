@@ -3,25 +3,21 @@ import { eliminaSessione, modificaSessione } from './dati/modifica';
 import { registraSessione, type EsitoRegistrazione } from './dati/registra';
 import { datiIniziali, type Sessione } from './dati/tipi';
 import { useDati } from './dati/useDati';
+import { salvaVista } from './dati/vista';
 import { avviaPwa, inModalitaApp } from './pwa';
 import { Album } from './schermate/Album';
-import { Dopo } from './schermate/Dopo';
 import { Home } from './schermate/Home';
 import { Impostazioni } from './schermate/Impostazioni';
 import { Installa } from './schermate/Installa';
 import { PrimoAvvio } from './schermate/PrimoAvvio';
 import { Registra } from './schermate/Registra';
 import { Statistiche } from './schermate/Statistiche';
+import { Storico } from './schermate/Storico';
 import { Navigazione, type Scheda } from './ui/Navigazione';
 import { Tattile, tocco } from './ui/tattile';
 import { formaIntera } from './util/testi';
 
-type Schermata =
-  | { nome: 'home' }
-  | { nome: 'impostazioni' }
-  | { nome: 'dopo'; esito: EsitoRegistrazione }
-  | { nome: 'statistiche'; esito: string | null }
-  | { nome: 'album' };
+type Schermata = Scheda;
 
 /** Il pannello di registrazione, sopra la schermata. */
 type Foglio = null | { modo: 'nuovo' } | { modo: 'modifica'; sessione: Sessione };
@@ -36,20 +32,21 @@ const cambioForma = (prima: number, dopo: number) => `forma ${formaIntera(prima)
 export function App() {
   const [prontaOffline, setProntaOffline] = useState(false);
   const [aggiornamento, setAggiornamento] = useState(false);
-  const [schermata, setSchermata] = useState<Schermata>({ nome: 'home' });
+  const [schermata, setSchermata] = useState<Schermata>('home');
   const [foglio, setFoglio] = useState<Foglio>(null);
   const chiudiFoglio = useCallback(() => setFoglio(null), []);
-  // Giorno dell'ultima sessione salvata: la sua casella nella settimana fa uno scatto.
-  const [ultimaSalvata, setUltimaSalvata] = useState<string | null>(null);
+  // Allenamento appena salvato: il coniglio festeggia nella Home.
+  const [festa, setFesta] = useState<EsitoRegistrazione | null>(null);
+  // Una riga dopo una modifica, un'eliminazione o un annullamento.
+  const [avviso, setAvviso] = useState<string | null>(null);
   const { stato, sostituisci } = useDati(consentita);
 
   const vai = (s: Schermata) => {
-    if (s.nome !== 'home') setUltimaSalvata(null);
+    setFesta(null);
+    setAvviso(null);
     setFoglio(null);
     setSchermata(s);
   };
-  const home = () => vai({ nome: 'home' });
-  const statistiche = (esito: string | null = null) => vai({ nome: 'statistiche', esito });
 
   useEffect(() => {
     avviaPwa({ onProntaOffline: () => setProntaOffline(true), onAggiornamento: () => setAggiornamento(true) });
@@ -63,8 +60,8 @@ export function App() {
   // Una versione nuova ricarica la pagina solo sulla Home: mai mentre si compila
   // un allenamento, si guarda il risultato o si conferma un import.
   useEffect(() => {
-    if (aggiornamento && schermata.nome === 'home' && !foglio) window.location.reload();
-  }, [aggiornamento, schermata.nome, foglio]);
+    if (aggiornamento && schermata === 'home' && !foglio && !festa) window.location.reload();
+  }, [aggiornamento, schermata, foglio, festa]);
 
   if (!consentita) return <Installa />;
   if (stato.fase === 'caricamento') return null;
@@ -82,39 +79,52 @@ export function App() {
     tocco(); // dentro il gesto del tocco su Salva, prima di qualsiasi attesa
     const esito = registraSessione(dati, sessione, oggi);
     await sostituisci(esito.dati);
-    setUltimaSalvata(sessione.data);
+    // la festa avviene nella Home: niente schermata da cui tornare
     setFoglio(null);
-    setSchermata({ nome: 'dopo', esito });
+    setAvviso(null);
+    setSchermata('home');
+    setFesta(esito);
+    window.scrollTo(0, 0);
   }
 
+  // Modifiche ed eliminazioni restano sulla schermata da cui partono, con una riga di esito.
   async function salvaModifica(sessione: Sessione) {
     tocco();
     const esito = modificaSessione(dati, sessione, oggi);
     await sostituisci(esito.dati);
-    statistiche(`Modificato · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
+    // il calo mostrato nella Home riguarda solo i giorni passati, non le modifiche
+    salvaVista({ data: oggi, forma: esito.formaDopo, livello: esito.livelloDopo });
+    setFoglio(null);
+    setFesta(null);
+    setAvviso(`Modificato · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
   }
 
-  async function elimina(sessione: Sessione) {
+  async function elimina(sessione: Sessione, parola = 'Eliminato') {
     tocco();
     const esito = eliminaSessione(dati, sessione.id, oggi);
     await sostituisci(esito.dati);
-    statistiche(`Eliminato · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
+    salvaVista({ data: oggi, forma: esito.formaDopo, livello: esito.livelloDopo });
+    setFoglio(null);
+    setFesta(null);
+    setAvviso(`${parola} · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
   }
 
-  if (!salvati && schermata.nome !== 'impostazioni') {
+  if (!salvati && schermata !== 'impostazioni') {
     return (
       <>
         <Tattile />
         <PrimoAvvio
           onInizia={(obiettivo) => sostituisci(datiIniziali(oggi, obiettivo))}
-          onImporta={() => vai({ nome: 'impostazioni' })}
+          onImporta={() => vai('impostazioni')}
         />
       </>
     );
   }
 
+  const modifica = (s: Sessione) => setFoglio({ modo: 'modifica', sessione: s });
+
   let schermo;
-  switch (schermata.nome) {
+  switch (schermata) {
     case 'impostazioni':
       schermo = (
         <Impostazioni
@@ -127,19 +137,11 @@ export function App() {
         />
       );
       break;
-    case 'dopo':
-      schermo = <Dopo esito={schermata.esito} onTorna={home} />;
+    case 'storico':
+      schermo = <Storico dati={dati} oggi={oggi} avviso={avviso} onModifica={modifica} />;
       break;
     case 'statistiche':
-      schermo = (
-        <Statistiche
-          dati={dati}
-          oggi={oggi}
-          forma={forma}
-          esito={schermata.esito}
-          onModifica={(s) => setFoglio({ modo: 'modifica', sessione: s })}
-        />
-      );
+      schermo = <Statistiche dati={dati} oggi={oggi} forma={forma} />;
       break;
     case 'album':
       schermo = <Album scoperte={dati.scoperte} livelloAttuale={forma.livello} />;
@@ -147,23 +149,28 @@ export function App() {
     default:
       schermo = (
         <Home
+          key={festa ? festa.sessione.id : 'home'}
           dati={dati}
           oggi={oggi}
           forma={forma}
-          appenaSalvata={ultimaSalvata}
+          festa={festa}
+          avviso={avviso}
           onRegistra={() => setFoglio({ modo: 'nuovo' })}
-          onStatistiche={() => statistiche()}
+          onStatistiche={() => vai('statistiche')}
+          onModifica={modifica}
+          onAnnulla={(s) => elimina(s, 'Annullato')}
         />
       );
   }
 
-  const scheda: Scheda = schermata.nome === 'dopo' ? 'home' : schermata.nome;
-
   return (
     <div className="con-navigazione">
       <Tattile />
-      {schermo}
-      <Navigazione attiva={scheda} onVai={(s) => (s === 'statistiche' ? statistiche() : vai({ nome: s }))} />
+      {/* con il pannello aperto, il resto non si raggiunge né si legge */}
+      <div inert={!!foglio}>
+        {schermo}
+        <Navigazione attiva={schermata} onVai={vai} />
+      </div>
       {foglio && (
         <Registra
           key={foglio.modo === 'modifica' ? foglio.sessione.id : 'nuovo'}
@@ -172,7 +179,7 @@ export function App() {
           modifica={foglio.modo === 'modifica' ? foglio.sessione : undefined}
           onChiudi={chiudiFoglio}
           onSalva={foglio.modo === 'modifica' ? salvaModifica : salvaSessione}
-          onElimina={foglio.modo === 'modifica' ? elimina : undefined}
+          onElimina={foglio.modo === 'modifica' ? (s) => elimina(s) : undefined}
         />
       )}
     </div>

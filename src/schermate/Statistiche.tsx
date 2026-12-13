@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { allenamentiPerSettimana, curvaForma, passoTesto, record, sessioniRecenti } from '../dati/statistiche';
-import { NOMI_TIPO, type Dati, type Sessione } from '../dati/tipi';
+import { allenamentiPerSettimana, curvaForma, passoTesto, record } from '../dati/statistiche';
+import type { Dati } from '../dati/tipi';
 import type { RisultatoForma } from '../modello/forma';
 import { GraficoForma, GraficoSettimane } from '../ui/Grafici';
 import { dataBreve } from '../util/data';
@@ -12,25 +11,13 @@ interface Props {
   dati: Dati;
   oggi: string;
   forma: RisultatoForma;
-  /** Esito di una modifica o di un'eliminazione appena fatta. */
-  esito: string | null;
-  onModifica: (s: Sessione) => void;
 }
 
-const PAGINA = 15;
-
-export function Statistiche({ dati, oggi, forma, esito, onModifica }: Props) {
-  const [quante, setQuante] = useState(PAGINA);
-  const riquadroEsito = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (esito) riquadroEsito.current?.scrollIntoView({ block: 'center' });
-  }, [esito]);
-
+export function Statistiche({ dati, oggi, forma }: Props) {
   const curva = curvaForma(forma.storico, oggi);
   const giorniAllenati = new Set(dati.sessioni.map((s) => s.data));
   const settimane = allenamentiPerSettimana(dati, oggi);
   const { passo, distanza } = record(dati.sessioni);
-  const recenti = sessioniRecenti(dati.sessioni);
 
   return (
     <main className="schermata">
@@ -38,11 +25,6 @@ export function Statistiche({ dati, oggi, forma, esito, onModifica }: Props) {
         <h1>Statistiche</h1>
       </header>
 
-      {esito && (
-        <section ref={riquadroEsito} className="card statistiche__esito anim-comparsa" role="status">
-          <p>{esito}</p>
-        </section>
-      )}
 
       <section className="card statistiche__sezione" aria-labelledby="t-curva">
         <h2 id="t-curva" className="etichetta">Forma · 12 settimane</h2>
@@ -85,36 +67,6 @@ export function Statistiche({ dati, oggi, forma, esito, onModifica }: Props) {
           </ul>
         </section>
       )}
-
-      <section className="card statistiche__sezione" aria-labelledby="t-sessioni">
-        <h2 id="t-sessioni" className="etichetta">Sessioni</h2>
-        {recenti.length === 0 ? (
-          <p className="testo-2">Ancora nessun allenamento.</p>
-        ) : (
-          <>
-            <ul className="sessioni">
-              {recenti.slice(0, quante).map((s) => (
-                <li key={s.id}>
-                  <button type="button" className="sessione" onClick={() => onModifica(s)}>
-                    <span className="sessione__titolo">{NOMI_TIPO[s.tipo]}</span>
-                    <span className="sessione__dati">
-                      {`${s.durataMin}\u00a0min`}
-                      {s.distanzaKm ? ` · ${numeroTesto(s.distanzaKm)}\u00a0km` : ''}
-                    </span>
-                    <span className="sessione__freccia" aria-hidden="true">›</span>
-                    <span className="sessione__data">{dataBreve(s.data)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {recenti.length > quante && (
-              <button className="pulsante-secondario" type="button" onClick={() => setQuante((q) => q + PAGINA)}>
-                Mostra altre
-              </button>
-            )}
-          </>
-        )}
-      </section>
 
     </main>
   );
