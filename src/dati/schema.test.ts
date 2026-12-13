@@ -37,10 +37,12 @@ describe('schema dei dati', () => {
   });
 
   const casiNonValidi: [string, (d: Record<string, unknown>) => void][] = [
-    ['versione diversa', (d) => { d.versione = 2; }],
+    ['versione diversa', (d) => { d.versione = 3; }],
     ['data di inizio impossibile', (d) => { d.dataInizio = '2027-02-30'; }],
     ['nessun obiettivo', (d) => { d.obiettivi = []; }],
-    ['obiettivo 8', (d) => { d.obiettivi = [{ da: '2027-01-04', valore: 8 }]; }],
+    ['obiettivo 8', (d) => { d.obiettivi = [{ da: '2027-01-04', corsa: 8, palestra: 0 }]; }],
+    ['obiettivo zero', (d) => { d.obiettivi = [{ da: '2027-01-04', corsa: 0, palestra: 0 }]; }],
+    ['obiettivo versione 1 in dati versione 2', (d) => { d.obiettivi = [{ da: '2027-01-04', valore: 3 }]; }],
     ['tipo sconosciuto', (d) => { (d.sessioni as Record<string, unknown>[])[0].tipo = 'nuoto'; }],
     ['fatica 0', (d) => { (d.sessioni as Record<string, unknown>[])[0].fatica = 0; }],
     ['data della sessione in un altro formato', (d) => { (d.sessioni as Record<string, unknown>[])[0].data = '04/01/2027'; }],
@@ -58,6 +60,16 @@ describe('schema dei dati', () => {
     expect(r.ok).toBe(false);
   });
 
+  it('converte i dati della versione 1 tenendo lo stesso totale', () => {
+    const v1 = { ...(con(() => {}) as object), versione: 1, obiettivi: [{ da: '2027-01-04', valore: 3 }, { da: '2027-02-01', valore: 1 }] };
+    const r = valida(v1);
+    expect(r.ok && r.dati.versione).toBe(2);
+    expect(r.ok && r.dati.obiettivi).toEqual([
+      { da: '2027-01-04', corsa: 1, palestra: 2 },
+      { da: '2027-02-01', corsa: 0, palestra: 1 },
+    ]);
+  });
+
   it('rifiuta cose che non sono dati', () => {
     for (const x of [null, 3, 'ciao', [], {}]) expect(valida(x).ok).toBe(false);
   });
@@ -69,7 +81,7 @@ describe('schema dei dati', () => {
   });
 
   it('il tipo Dati e la validazione coincidono', () => {
-    const d: Dati = datiIniziali('2027-01-04', 5);
+    const d: Dati = datiIniziali('2027-01-04', { corsa: 2, palestra: 3 });
     const r = valida(d);
     expect(r.ok && r.dati).toEqual(d);
   });

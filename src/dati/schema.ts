@@ -1,4 +1,4 @@
-import { TIPI, type Dati, type Esercizio, type Sessione } from './tipi';
+import { OBIETTIVO_MAX, TIPI, type Dati, type Esercizio, type Obiettivo, type Sessione } from './tipi';
 
 export type EsitoValidazione = { ok: true; dati: Dati } | { ok: false; errore: string };
 
@@ -68,14 +68,25 @@ function sessione(x: unknown, i: number): Sessione {
 
 function controlla(x: unknown): Dati {
   verifica(isOggetto(x), 'Il file non contiene dati di GIGYM RABBIT');
-  verifica(x.versione === 1, 'Versione dei dati non supportata');
+  verifica(x.versione === 1 || x.versione === 2, 'Versione dei dati non supportata');
   verifica(isData(x.dataInizio), 'Data di inizio non valida');
   verifica(isNumero(x.formaIniziale) && x.formaIniziale >= 0 && x.formaIniziale <= 100, 'Forma iniziale non valida');
 
   verifica(Array.isArray(x.obiettivi) && x.obiettivi.length > 0, 'Obiettivo settimanale mancante');
-  const obiettivi = x.obiettivi.map((o: unknown, i: number) => {
-    verifica(isOggetto(o) && isData(o.da) && isIntero(o.valore, 1, 7), `Obiettivo ${i + 1} non valido`);
-    return { da: o.da, valore: o.valore };
+  const v1 = x.versione === 1;
+  const obiettivi = x.obiettivi.map((o: unknown, i: number): Obiettivo => {
+    const dove = `Obiettivo ${i + 1} non valido`;
+    verifica(isOggetto(o) && isData(o.da), dove);
+    if (v1) {
+      // Versione 1: un solo numero. Si divide tenendo lo stesso totale,
+      // così la forma calcolata non cambia.
+      verifica(isIntero(o.valore, 1, 7), dove);
+      const corsa = o.valore >= 2 ? 1 : 0;
+      return { da: o.da, corsa, palestra: o.valore - corsa };
+    }
+    verifica(isIntero(o.corsa, 0, OBIETTIVO_MAX) && isIntero(o.palestra, 0, OBIETTIVO_MAX), dove);
+    verifica(o.corsa + o.palestra >= 1, dove);
+    return { da: o.da, corsa: o.corsa, palestra: o.palestra };
   });
 
   verifica(Array.isArray(x.sessioni), 'Elenco delle sessioni mancante');
@@ -96,7 +107,7 @@ function controlla(x: unknown): Dati {
   verifica(new Set(scoperte.map((s) => s.livello)).size === scoperte.length, 'Album: stati ripetuti');
 
   return {
-    versione: 1,
+    versione: 2,
     dataInizio: x.dataInizio,
     formaIniziale: x.formaIniziale,
     obiettivi,

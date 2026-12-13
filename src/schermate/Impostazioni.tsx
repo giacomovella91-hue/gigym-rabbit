@@ -2,11 +2,10 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { esporta, leggiFile } from '../dati/file';
 import { cambiaObiettivo } from '../dati/modifica';
 import { obiettivoAl } from '../dati/sessioni';
-import { puntiPerSessione } from '../modello/forma';
-import { puntiTesto } from '../util/testi';
 import { riepilogo } from '../dati/scambio';
 import type { Dati } from '../dati/tipi';
 import { Indietro } from '../ui/icone';
+import { SceltaObiettivo, type Valori } from '../ui/SceltaObiettivo';
 import { dataBreve } from '../util/data';
 import '../ui/componenti.css';
 import './impostazioni.css';
@@ -25,8 +24,6 @@ type Messaggio = { tipo: 'info' | 'errore'; testo: string } | null;
 
 const sessioniTesto = (n: number) => (n === 1 ? '1 sessione' : `${n} sessioni`);
 
-const punti = (o: number) => puntiTesto(puntiPerSessione(o)).slice(1);
-
 export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro, onImporta, onSalva }: Props) {
   const [messaggio, setMessaggio] = useState<Messaggio>(null);
   const [daImportare, setDaImportare] = useState<Dati | null>(null);
@@ -39,13 +36,14 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
   }, [daImportare]);
   const attuali = riepilogo(dati);
   const obiettivoOggi = obiettivoAl(dati, oggi);
-  const [obiettivo, setObiettivo] = useState(obiettivoOggi);
+  const [obiettivo, setObiettivo] = useState<Valori>({ corsa: obiettivoOggi.corsa, palestra: obiettivoOggi.palestra });
   const [esitoObiettivo, setEsitoObiettivo] = useState<string | null>(null);
+  const cambiato = obiettivo.corsa !== obiettivoOggi.corsa || obiettivo.palestra !== obiettivoOggi.palestra;
 
   async function applicaObiettivo() {
     try {
       await onSalva(cambiaObiettivo(dati, obiettivo, oggi));
-      setEsitoObiettivo(`Obiettivo aggiornato: ${obiettivo} a settimana. Da oggi ogni allenamento vale ${punti(obiettivo)} punti.`);
+      setEsitoObiettivo('Salvato.');
     } catch {
       setEsitoObiettivo('Salvataggio non riuscito. Riprova.');
     }
@@ -95,51 +93,24 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
       </header>
 
       <section className="card" aria-labelledby="titolo-obiettivo">
-        <h2 id="titolo-obiettivo" className="etichetta">Obiettivo settimanale</h2>
-        <div className="passi">
-          <button
-            type="button"
-            className="scelta passi__segno"
-            aria-label="Un allenamento in meno"
-            disabled={obiettivo <= 1}
-            onClick={() => {
-              setObiettivo((o) => Math.max(1, o - 1));
-              setEsitoObiettivo(null);
-            }}
-          >
-            −
+        <h2 id="titolo-obiettivo" className="etichetta">Obiettivo a settimana</h2>
+        <SceltaObiettivo
+          valori={obiettivo}
+          onCambia={(v) => {
+            setObiettivo(v);
+            setEsitoObiettivo(null);
+          }}
+        />
+        {cambiato ? (
+          <button className="pulsante-principale anim-comparsa" type="button" onClick={applicaObiettivo}>
+            Salva, vale da oggi
           </button>
-          <output className="passi__valore" aria-live="polite">
-            {obiettivo}
-            <small>a settimana</small>
-          </output>
-          <button
-            type="button"
-            className="scelta passi__segno"
-            aria-label="Un allenamento in più"
-            disabled={obiettivo >= 7}
-            onClick={() => {
-              setObiettivo((o) => Math.min(7, o + 1));
-              setEsitoObiettivo(null);
-            }}
-          >
-            +
-          </button>
-        </div>
-        {obiettivo === obiettivoOggi ? (
-          <p className="testo-2">
-            {esitoObiettivo ?? `Con ${obiettivo} a settimana ogni allenamento vale ${punti(obiettivo)} punti.`}
-          </p>
         ) : (
-          <div className="anim-comparsa impostazioni__azioni">
-            <p className="testo-2">
-              Con {obiettivo} a settimana ogni allenamento vale {punti(obiettivo)} punti (ora {punti(obiettivoOggi)}).
-              Vale da oggi: il passato non cambia.
+          esitoObiettivo && (
+            <p className="testo-2" role="status">
+              {esitoObiettivo}
             </p>
-            <button className="pulsante-principale" type="button" onClick={applicaObiettivo}>
-              Imposta {obiettivo} a settimana
-            </button>
-          </div>
+          )
         )}
       </section>
 
@@ -167,9 +138,7 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
             {messaggio.testo}
           </p>
         )}
-        <p className="testo-3">
-          Prima di cambiare telefono o di eliminare l'icona, esporta i dati e salvali su File o iCloud Drive.
-        </p>
+        <p className="testo-3">Prima di cambiare telefono, esporta i dati.</p>
       </section>
 
       {nuovi && (
@@ -191,13 +160,13 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
               </>
             )}
             <dt>Obiettivo</dt>
-            <dd>{nuovi.obiettivo} / settimana</dd>
+            <dd>
+              corsa {nuovi.obiettivo.corsa} · palestra {nuovi.obiettivo.palestra}
+            </dd>
             <dt>Album</dt>
             <dd>{nuovi.statiScoperti} / 20</dd>
           </dl>
-          <p className="testo-2">
-            I dati attuali ({sessioniTesto(attuali.sessioni)}) saranno sostituiti da quelli del file.
-          </p>
+          <p className="testo-2">I dati attuali ({sessioniTesto(attuali.sessioni)}) saranno sostituiti.</p>
           <div className="impostazioni__azioni">
             <button className="pulsante-principale" type="button" onClick={confermaImport}>
               Sostituisci i dati

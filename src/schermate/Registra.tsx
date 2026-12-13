@@ -30,13 +30,15 @@ interface RigaEsercizio {
   nome: string;
   serie: string;
   ripetizioni: string;
-  kg: string;
+  /** kg salvati in passato: non si mostrano più, ma non si perdono. */
+  kg?: number;
 }
 
 type SceltaData = 'oggi' | 'ieri' | 'altro';
 
 const DURATA_MIN = 5;
 const DURATA_MAX = 600;
+const GIORNI_INDIETRO = 365;
 
 function riga(e: Esercizio): RigaEsercizio {
   return {
@@ -44,7 +46,7 @@ function riga(e: Esercizio): RigaEsercizio {
     nome: e.nome,
     serie: String(e.serie),
     ripetizioni: String(e.ripetizioni),
-    kg: e.kg === undefined ? '' : numeroTesto(e.kg),
+    kg: e.kg,
   };
 }
 
@@ -71,8 +73,11 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
   const [errore, setErrore] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
   const [confermaElimina, setConfermaElimina] = useState(false);
+  const [dettagli, setDettagli] = useState(
+    !!modifica && (!!modifica.note || modifica.distanzaKm !== undefined || (modifica.esercizi?.length ?? 0) > 0),
+  );
 
-  const ieriConsentito = ieri >= dati.dataInizio;
+  const primoGiorno = aggiungiGiorni(oggi, -GIORNI_INDIETRO);
   const data = sceltaData === 'oggi' ? oggi : sceltaData === 'ieri' ? ieri : altraData;
 
   function scegliTipo(t: Tipo) {
@@ -90,25 +95,23 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
     setNuovoNome('');
   }
 
-  function modificaEsercizio(chiave: string, campo: 'serie' | 'ripetizioni' | 'kg', valore: string) {
+  function modificaEsercizio(chiave: string, campo: 'serie' | 'ripetizioni', valore: string) {
     setEsercizi((r) => r.map((e) => (e.chiave === chiave ? { ...e, [campo]: valore } : e)));
   }
 
-  // Anteprima: quanto vale questo allenamento, prima di salvarlo.
-  const dataValida = data >= dati.dataInizio && data <= oggi;
+  // Anteprima breve: quanto vale questo allenamento, prima di salvarlo.
+  const dataValida = data >= primoGiorno && data <= oggi;
   let anteprima: string;
-  if (!dataValida) anteprima = 'Scegli un giorno tra l\'inizio e oggi.';
+  let nota: string | null = null;
+  if (!dataValida) anteprima = 'Scegli un giorno fino a oggi';
   else if (modifica) {
     const m = modificaSessione(dati, { ...modifica, data }, oggi);
-    const a = formaIntera(m.formaPrima);
-    const b = formaIntera(m.formaDopo);
-    anteprima = a === b ? `La forma di oggi resta ${a}.` : `La forma di oggi passa da ${a} a ${b}.`;
+    anteprima = `Forma ${formaIntera(m.formaPrima)} → ${formaIntera(m.formaDopo)}`;
   } else {
     const prova = registraSessione(dati, { id: 'anteprima', data, tipo, durataMin: durata, fatica, creataIl: '' }, oggi);
-    anteprima =
-      prova.effetto.delta === 0
-        ? 'Vale 0 punti: in quel giorno ne hai già registrate 2, ne contano al massimo 2.'
-        : `Vale ${puntiTesto(prova.effetto.delta)} punti${prova.statiSbloccati.length > 0 ? ' e sblocca un nuovo stato' : ''}.`;
+    anteprima = puntiTesto(prova.effetto.delta);
+    if (prova.effetto.delta === 0) nota = 'Contano 2 allenamenti al giorno';
+    else if (prova.statiSbloccati.length > 0) nota = 'Nuovo stato';
   }
   const effettoEliminazione = modifica ? eliminaSessione(dati, modifica.id, oggi) : null;
 
@@ -116,7 +119,7 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
   const catalogo = dati.catalogoEsercizi.filter((n) => !nomiInLista.has(n.toLocaleLowerCase('it')));
 
   function componi(): Sessione | string {
-    if (!(data >= dati.dataInizio && data <= oggi)) return 'Scegli un giorno tra l\'inizio e oggi.';
+    if (!dataValida) return 'Scegli un giorno fino a oggi.';
     const s: Sessione = {
       id: modifica?.id ?? nuovoId(),
       data,
@@ -125,27 +128,25 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
       fatica,
       creataIl: modifica?.creataIl ?? new Date().toISOString(),
     };
-    if (tipo === 'corsa') {
+    if (tipo === 'corsa' && dettagli) {
       const d = leggiNumero(km);
       if (Number.isNaN(d)) return 'I km non sono un numero valido.';
       if (d !== undefined && d > 0) s.distanzaKm = d;
     }
-    if (tipo === 'pesi' && esercizi.length > 0) {
+    if (tipo === 'pesi' && dettagli && esercizi.length > 0) {
       const lista: Esercizio[] = [];
       for (const r of esercizi) {
         const serie = leggiNumero(r.serie);
         const ripetizioni = leggiNumero(r.ripetizioni);
-        const kg = leggiNumero(r.kg);
         if (!serie || !Number.isInteger(serie) || !ripetizioni || !Number.isInteger(ripetizioni))
           return `Controlla serie e ripetizioni di ${r.nome}.`;
-        if (Number.isNaN(kg)) return `I kg di ${r.nome} non sono un numero valido.`;
         const e: Esercizio = { nome: r.nome, serie, ripetizioni };
-        if (kg !== undefined) e.kg = kg;
+        if (r.kg !== undefined) e.kg = r.kg;
         lista.push(e);
       }
       s.esercizi = lista;
     }
-    if (note.trim()) s.note = note.trim();
+    if (dettagli && note.trim()) s.note = note.trim();
     return s;
   }
 
@@ -176,7 +177,7 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
         <h1>{modifica ? 'Modifica allenamento' : 'Registra allenamento'}</h1>
       </header>
 
-      <form className="schermata" style={{ minHeight: 0, gap: 24 }} onSubmit={salva}>
+      <form className="registra__modulo" onSubmit={salva}>
         <section className="registra__sezione" aria-labelledby="t-tipo">
           <h2 id="t-tipo" className="etichetta">Tipo</h2>
           <div className="scelte registra__tipi">
@@ -194,13 +195,7 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
             <button type="button" className="scelta" aria-pressed={sceltaData === 'oggi'} onClick={() => setSceltaData('oggi')}>
               Oggi
             </button>
-            <button
-              type="button"
-              className="scelta"
-              aria-pressed={sceltaData === 'ieri'}
-              disabled={!ieriConsentito}
-              onClick={() => setSceltaData('ieri')}
-            >
+            <button type="button" className="scelta" aria-pressed={sceltaData === 'ieri'} onClick={() => setSceltaData('ieri')}>
               Ieri
             </button>
             <button type="button" className="scelta" aria-pressed={sceltaData === 'altro'} onClick={() => setSceltaData('altro')}>
@@ -212,7 +207,7 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
               className="campo"
               type="date"
               aria-label="Giorno dell'allenamento"
-              min={dati.dataInizio}
+              min={primoGiorno}
               max={oggi}
               value={altraData}
               onChange={(e) => setAltraData(e.target.value)}
@@ -270,91 +265,101 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
           </div>
         </section>
 
-        {tipo === 'pesi' && (
-          <section className="registra__sezione" aria-labelledby="t-esercizi">
-            <h2 id="t-esercizi" className="etichetta">Esercizi</h2>
-            {esercizi.map((r) => (
-              <div key={r.chiave} className="esercizio">
-                <div className="esercizio__testa">
-                  <span className="esercizio__nome">{r.nome}</span>
-                  <button
-                    type="button"
-                    className="pulsante-icona"
-                    aria-label={`Togli ${r.nome}`}
-                    onClick={() => setEsercizi((l) => l.filter((x) => x.chiave !== r.chiave))}
-                  >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
-                      <path d="M6 6l12 12M18 6L6 18" />
-                    </svg>
-                  </button>
-                </div>
-                <div className="esercizio__campi">
-                  <label>
-                    <span className="etichetta">Serie</span>
-                    <input className="campo campo--numero" inputMode="numeric" value={r.serie}
-                      onChange={(e) => modificaEsercizio(r.chiave, 'serie', e.target.value)} />
-                  </label>
-                  <label>
-                    <span className="etichetta">Ripetizioni</span>
-                    <input className="campo campo--numero" inputMode="numeric" value={r.ripetizioni}
-                      onChange={(e) => modificaEsercizio(r.chiave, 'ripetizioni', e.target.value)} />
-                  </label>
-                  <label>
-                    <span className="etichetta">Kg</span>
-                    <input className="campo campo--numero" inputMode="decimal" value={r.kg} placeholder="—"
-                      onChange={(e) => modificaEsercizio(r.chiave, 'kg', e.target.value)} />
-                  </label>
-                </div>
-              </div>
-            ))}
-            {catalogo.length > 0 && (
-              <div className="catalogo" aria-label="I tuoi esercizi">
-                {catalogo.map((n) => (
-                  <button key={n} type="button" className="scelta" onClick={() => aggiungiEsercizio(n)}>
-                    + {n}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="registra__nuovo">
-              <input
-                className="campo"
-                placeholder="Nuovo esercizio"
-                aria-label="Nome di un nuovo esercizio"
-                value={nuovoNome}
-                enterKeyHint="done"
-                onChange={(e) => setNuovoNome(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    aggiungiEsercizio(nuovoNome);
-                  }
-                }}
-              />
-              <button type="button" className="pulsante-secondario" onClick={() => aggiungiEsercizio(nuovoNome)}>
-                Aggiungi
-              </button>
-            </div>
-          </section>
-        )}
+        <button
+          type="button"
+          className="registra__dettagli"
+          aria-expanded={dettagli}
+          onClick={() => setDettagli((d) => !d)}
+        >
+          <span>{tipo === 'pesi' ? 'Esercizi e note' : tipo === 'corsa' ? 'Km e note' : 'Note'}</span>
+          <span aria-hidden="true">{dettagli ? '−' : '+'}</span>
+        </button>
 
-        {tipo === 'corsa' && (
-          <section className="registra__sezione">
-            <label className="registra__sezione">
-              <span className="etichetta">Km (facoltativi)</span>
-              <input className="campo campo--numero" inputMode="decimal" value={km} placeholder="—"
-                onChange={(e) => setKm(e.target.value)} />
-            </label>
-          </section>
-        )}
+        {dettagli && (
+          <div className="registra__sezione anim-comparsa" style={{ gap: 24 }}>
+          {tipo === 'pesi' && (
+            <section className="registra__sezione" aria-labelledby="t-esercizi">
+              <h2 id="t-esercizi" className="etichetta">Esercizi</h2>
+              {esercizi.map((r) => (
+                <div key={r.chiave} className="esercizio">
+                  <div className="esercizio__testa">
+                    <span className="esercizio__nome">{r.nome}</span>
+                    <button
+                      type="button"
+                      className="pulsante-icona"
+                      aria-label={`Togli ${r.nome}`}
+                      onClick={() => setEsercizi((l) => l.filter((x) => x.chiave !== r.chiave))}
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div className="esercizio__campi">
+                    <label>
+                      <span className="etichetta">Serie</span>
+                      <input className="campo campo--numero" inputMode="numeric" value={r.serie}
+                        onChange={(e) => modificaEsercizio(r.chiave, 'serie', e.target.value)} />
+                    </label>
+                    <label>
+                      <span className="etichetta">Ripetizioni</span>
+                      <input className="campo campo--numero" inputMode="numeric" value={r.ripetizioni}
+                        onChange={(e) => modificaEsercizio(r.chiave, 'ripetizioni', e.target.value)} />
+                    </label>
+                  </div>
+                </div>
+              ))}
+              {catalogo.length > 0 && (
+                <div className="catalogo" aria-label="I tuoi esercizi">
+                  {catalogo.map((n) => (
+                    <button key={n} type="button" className="scelta" onClick={() => aggiungiEsercizio(n)}>
+                      + {n}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="registra__nuovo">
+                <input
+                  className="campo"
+                  placeholder="Nuovo esercizio"
+                  aria-label="Nome di un nuovo esercizio"
+                  value={nuovoNome}
+                  enterKeyHint="done"
+                  onChange={(e) => setNuovoNome(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      aggiungiEsercizio(nuovoNome);
+                    }
+                  }}
+                />
+                <button type="button" className="pulsante-secondario" onClick={() => aggiungiEsercizio(nuovoNome)}>
+                  Aggiungi
+                </button>
+              </div>
+            </section>
+          )}
 
-        <label className="registra__sezione">
-          <span className="etichetta">Note (facoltative)</span>
-          <textarea className="campo" value={note} onChange={(e) => setNote(e.target.value)} />
-        </label>
+          {tipo === 'corsa' && (
+            <section className="registra__sezione">
+              <label className="registra__sezione">
+                <span className="etichetta">Km</span>
+                <input className="campo campo--numero" inputMode="decimal" value={km} placeholder="—"
+                  onChange={(e) => setKm(e.target.value)} />
+              </label>
+            </section>
+          )}
+
+          <label className="registra__sezione">
+            <span className="etichetta">Note</span>
+            <textarea className="campo" value={note} onChange={(e) => setNote(e.target.value)} />
+          </label>
+          </div>
+        )}
 
         <p className="registra__anteprima" aria-live="polite">
-          {anteprima}
+          <span className="registra__punti">{anteprima}</span>
+          {nota && <span className="etichetta">{nota}</span>}
         </p>
 
         {errore && (
@@ -378,8 +383,7 @@ export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }
           >
             <h2 id="t-elimina">Eliminare l'allenamento del {dataBreve(modifica.data)}?</h2>
             <p className="testo-2">
-              La forma di oggi passa da {formaIntera(effettoEliminazione.formaPrima)} a{' '}
-              {formaIntera(effettoEliminazione.formaDopo)}. Gli stati già scoperti restano nell'album.
+              Forma {formaIntera(effettoEliminazione.formaPrima)} → {formaIntera(effettoEliminazione.formaDopo)}
             </p>
             <div className="impostazioni__azioni">
               <button

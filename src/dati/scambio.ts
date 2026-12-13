@@ -1,6 +1,6 @@
 // Export e import del documento Dati: parte pura, senza browser.
 import { valida, type EsitoValidazione } from './schema';
-import type { Dati } from './tipi';
+import type { Dati, Obiettivo } from './tipi';
 
 export function nomeFileExport(oggi: string): string {
   return `gigym-rabbit-${oggi}.json`;
@@ -25,13 +25,13 @@ export interface Riepilogo {
   primaSessione: string | null;
   ultimaSessione: string | null;
   dataInizio: string;
-  obiettivo: number;
+  obiettivo: Obiettivo;
   statiScoperti: number;
 }
 
 export function riepilogo(dati: Dati): Riepilogo {
   const date = dati.sessioni.map((s) => s.data).sort();
-  const obiettivo = [...dati.obiettivi].sort((a, b) => a.da.localeCompare(b.da)).at(-1)!.valore;
+  const obiettivo = [...dati.obiettivi].sort((a, b) => a.da.localeCompare(b.da)).at(-1)!;
   return {
     sessioni: dati.sessioni.length,
     primaSessione: date[0] ?? null,

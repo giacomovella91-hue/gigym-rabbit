@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react';
 import { Coniglio, PannelloConiglio } from '../coniglio/Coniglio';
 import { stato as statoConiglio } from '../coniglio/stati';
 import type { EsitoRegistrazione } from '../dati/registra';
-import { obiettivoAl } from '../dati/sessioni';
 import { NOMI_TIPO } from '../dati/tipi';
-import { puntiPerSessione } from '../modello/forma';
 import { BarraStati } from '../ui/BarraStati';
 import { useConteggio, useMenoMovimento } from '../ui/movimento';
 import { Pioggia } from '../ui/Pioggia';
@@ -15,7 +13,6 @@ import './dopo.css';
 
 interface Props {
   esito: EsitoRegistrazione;
-  oggi: string;
   onTorna: () => void;
 }
 
@@ -33,7 +30,7 @@ function sequenza(sblocco: boolean, cambioStato: boolean): [Fase, number][] {
   return s;
 }
 
-export function Dopo({ esito, oggi, onTorna }: Props) {
+export function Dopo({ esito, onTorna }: Props) {
   const { effetto, statiSbloccati, sessione, dati } = esito;
   const menoMovimento = useMenoMovimento();
   const [fase, setFase] = useState<Fase>(menoMovimento ? 'fine' : 'salto');
@@ -64,8 +61,6 @@ export function Dopo({ esito, oggi, onTorna }: Props) {
   const prossimoScoperto = prossimo !== null && dati.scoperte.some((s) => s.livello === prossimo);
   const sbloccato = sblocco ? statoConiglio(statiSbloccati[statiSbloccati.length - 1]) : null;
   const altriSbloccati = statiSbloccati.slice(0, -1).map((l) => statoConiglio(l).nome);
-  const albumPrima = dati.scoperte.length - statiSbloccati.length;
-  const album = useConteggio(albumPrima, dati.scoperte.length, finito, 400, menoMovimento);
 
   let coniglio;
   if (fase === 'sagoma' || fase === 'flash') {
@@ -77,14 +72,6 @@ export function Dopo({ esito, oggi, onTorna }: Props) {
   } else {
     coniglio = <Coniglio livello={livelloMostrato} />;
   }
-
-  const obiettivo = obiettivoAl(dati, sessione.data);
-  const spiegazione =
-    effetto.delta === 0
-      ? 'Questa sessione è salvata ma non aggiunge punti: ne contano al massimo 2 al giorno.'
-      : sessione.data < oggi
-        ? `Con obiettivo ${obiettivo} a settimana un allenamento vale ${puntiTesto(puntiPerSessione(obiettivo)).slice(1)} punti. Registrato per un giorno passato vale un po' meno, perché da allora la forma è già calata.`
-        : `Con obiettivo ${obiettivo} a settimana ogni allenamento vale ${puntiTesto(puntiPerSessione(obiettivo)).slice(1)} punti. La forma cala un po' ogni giorno: allenarsi con regolarità la tiene alta.`;
 
   return (
     <main className="schermata" onClick={() => !finito && setFase('fine')}>
@@ -112,20 +99,18 @@ export function Dopo({ esito, oggi, onTorna }: Props) {
             FORMA {formaIntera(effetto.formaPrima)} → <strong>{formaIntera(formaMostrata)}</strong>
           </span>
         </div>
-        <p className={`testo-2 ${finito ? 'anim-comparsa' : 'nascosto'}`}>{spiegazione}</p>
+        {effetto.delta === 0 && (
+          <p className={`testo-2 ${finito ? 'anim-comparsa' : 'nascosto'}`}>Contano 2 allenamenti al giorno.</p>
+        )}
       </section>
 
       {sbloccato && (
         <section className={`card dopo__sblocco ${rivelato ? 'anim-comparsa' : 'nascosto'}`} role="status">
           <span className="etichetta">Nuovo stato sbloccato</span>
           <p>
-            {sbloccato.nome} · {sbloccato.livello} / 20
+            {[...altriSbloccati, sbloccato.nome].join(', ')} · {sbloccato.livello} / 20
           </p>
-          {altriSbloccati.length > 0 && (
-            <p className="testo-2" style={{ fontSize: 15, fontWeight: 400 }}>
-              Anche: {altriSbloccati.join(', ')}.
-            </p>
-          )}
+          <span className="etichetta">Album {dati.scoperte.length} / 20</span>
         </section>
       )}
 
@@ -152,13 +137,6 @@ export function Dopo({ esito, oggi, onTorna }: Props) {
           />
         )}
       </section>
-
-      <div className={`dopo__album ${finito ? 'anim-comparsa' : 'nascosto'}`}>
-        <span className="etichetta">Album</span>
-        <span className={`numero${sblocco && finito ? ' anim-scatto' : ''}`} style={{ display: 'inline-block' }}>
-          {Math.round(album)} / 20
-        </span>
-      </div>
 
       <div className="dopo__piede">
         <button className="pulsante-principale" type="button" onClick={onTorna}>

@@ -91,9 +91,3 @@
 .pannello-coniglio__pancia:active {
   background: rgba(201, 206, 214, 0.06);
 }
-
-.pannello-coniglio__suggerimento {
-  margin-top: 6px;
-  margin-bottom: -10px;
-  color: var(--testo-3);
-}

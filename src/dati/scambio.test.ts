@@ -23,7 +23,7 @@ const giorno = (base: string, delta: number) =>
 function usoSimulato(caso: () => number): { dati: Dati; oggi: string } {
   const intero = (min: number, max: number) => min + Math.floor(caso() * (max - min + 1));
   const inizio = giorno('2027-01-01', intero(0, 300));
-  let dati = datiIniziali(inizio, intero(1, 7));
+  let dati = datiIniziali(inizio, { corsa: intero(0, 3), palestra: intero(1, 4) });
   const durata = intero(1, 240);
   let n = 0;
   for (let d = 0; d <= durata; d++) {
@@ -43,7 +43,7 @@ function usoSimulato(caso: () => number): { dati: Dati; oggi: string } {
       if (caso() < 0.2) s.note = 'nota';
       dati = { ...dati, sessioni: [...dati.sessioni, s] };
     }
-    if (caso() < 0.02) dati = { ...dati, obiettivi: [...dati.obiettivi, { da: oggi, valore: intero(1, 7) }] };
+    if (caso() < 0.02) dati = { ...dati, obiettivi: [...dati.obiettivi, { da: oggi, corsa: intero(0, 3), palestra: intero(1, 4) }] };
     if (caso() < 0.03 && dati.sessioni.length > 0) {
       dati = { ...dati, sessioni: dati.sessioni.filter((_, i) => i !== intero(0, dati.sessioni.length - 1)) };
     }
@@ -88,7 +88,7 @@ describe('export e import', () => {
 
   it('riepilogo per la conferma', () => {
     const d = datiIniziali('2027-01-04');
-    d.obiettivi.push({ da: '2027-02-01', valore: 4 });
+    d.obiettivi.push({ da: '2027-02-01', corsa: 1, palestra: 3 });
     d.sessioni.push(
       { id: 'b', data: '2027-02-10', tipo: 'yoga', durataMin: 60, fatica: 4, creataIl: '2027-02-10T18:00:00Z' },
       { id: 'a', data: '2027-01-05', tipo: 'corsa', durataMin: 30, fatica: 6, creataIl: '2027-01-05T18:00:00Z' },
@@ -98,7 +98,7 @@ describe('export e import', () => {
       primaSessione: '2027-01-05',
       ultimaSessione: '2027-02-10',
       dataInizio: '2027-01-04',
-      obiettivo: 4,
+      obiettivo: { da: '2027-02-01', corsa: 1, palestra: 3 },
       statiScoperti: 0,
     });
   });

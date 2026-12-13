@@ -6,7 +6,7 @@ import type { Dati } from '../dati/tipi';
 import { confronta, leggiVista, salvaVista } from '../dati/vista';
 import type { RisultatoForma } from '../modello/forma';
 import { BarraStati } from '../ui/BarraStati';
-import { Ingranaggio } from '../ui/icone';
+import { Grafico, Ingranaggio } from '../ui/icone';
 import { useConteggio, useMenoMovimento } from '../ui/movimento';
 import { Settimana } from '../ui/Settimana';
 import { dataLunga, daGiornoLocale } from '../util/data';
@@ -23,14 +23,6 @@ interface Props {
   onStatistiche: () => void;
 }
 
-const CHIAVE_SUGGERIMENTO = 'gigym-rabbit:statistiche-aperte';
-const suggerimentoVisto = () => {
-  try {
-    return localStorage.getItem(CHIAVE_SUGGERIMENTO) === '1';
-  } catch {
-    return true;
-  }
-};
 
 export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegistra, onStatistiche }: Props) {
   const s = statoConiglio(forma.livello);
@@ -38,12 +30,12 @@ export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegis
   const menoMovimento = useMenoMovimento();
 
   // Cosa è cambiato dall'ultima volta che ha visto la Home (solo se la forma è scesa).
-  const [confronto, setConfronto] = useState(() => confronta(leggiVista(), forma, dati.sessioni, oggi));
+  const [confronto, setConfronto] = useState(() => confronta(leggiVista(), forma, oggi));
   useEffect(() => {
     // anche a app aperta, se cambia il giorno
-    setConfronto((c) => confronta(leggiVista(), forma, dati.sessioni, oggi) ?? c);
+    setConfronto((c) => confronta(leggiVista(), forma, oggi) ?? c);
     salvaVista({ data: oggi, forma: forma.forma, livello: forma.livello });
-  }, [forma, oggi, dati.sessioni]);
+  }, [forma, oggi]);
 
   const formaMostrata = useConteggio(confronto?.formaPrima ?? forma.forma, forma.forma, true, 1200, menoMovimento);
 
@@ -56,43 +48,27 @@ export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegis
           </span>
           <span className="etichetta">{dataLunga(daGiornoLocale(oggi))}</span>
         </div>
-        <button className="pulsante-icona" type="button" onClick={onImpostazioni} aria-label="Impostazioni">
-          <Ingranaggio />
-        </button>
+        <div className="home__azioni">
+          <button className="pulsante-icona" type="button" onClick={onStatistiche} aria-label="Statistiche">
+            <Grafico />
+          </button>
+          <button className="pulsante-icona" type="button" onClick={onImpostazioni} aria-label="Impostazioni">
+            <Ingranaggio />
+          </button>
+        </div>
       </header>
 
-      <PannelloConiglio
-        livello={forma.livello}
-        forma={formaMostrata}
-        suggerimento={!suggerimentoVisto()}
-        onPancia={() => {
-          try {
-            localStorage.setItem(CHIAVE_SUGGERIMENTO, '1');
-          } catch {
-            // niente
-          }
-          onStatistiche();
-        }}
-      />
+      <PannelloConiglio livello={forma.livello} forma={formaMostrata} onPancia={onStatistiche} />
 
-      <div className="home__stato">
-        <h1>{s.nome}</h1>
-        <p>{s.descrizione}</p>
-      </div>
+      <h1 className="home__nome">{s.nome}</h1>
 
       <BarraStati
         livello={forma.livello}
         forma={forma.forma}
         formaDa={confronto && !menoMovimento ? confronto.formaPrima : undefined}
         prossimaSoglia={forma.prossimaSoglia}
+        nota={confronto?.testo}
       />
-
-      {confronto && (
-        <section className="card home__confronto anim-comparsa" role="status">
-          <p>{confronto.righe[0]}</p>
-          <p className="testo-2">{confronto.righe.slice(1).join(' ')}</p>
-        </section>
-      )}
 
       <Settimana
         giorni={settimana.giorni}

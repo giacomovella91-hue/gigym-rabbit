@@ -44,11 +44,6 @@ export function Album({ scoperte, livelloAttuale, onIndietro }: Props) {
         </span>
       </header>
 
-      <p className="testo-2">
-        Ogni stato raggiunto resta qui, anche se poi il coniglio scende. Quelli ancora da scoprire si vedono solo come
-        sagoma.
-      </p>
-
       <ul className="album__griglia">
         {STATI.map((s, i) => {
           const data = perLivello.get(s.livello);

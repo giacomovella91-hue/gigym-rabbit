@@ -24,25 +24,17 @@
   color: var(--oro);
 }
 
-.home__stato h1 {
-  font-size: 24px;
-  font-weight: 700;
+.home__azioni {
+  display: flex;
+  gap: 4px;
 }
 
-.home__stato p {
-  margin-top: 4px;
-  color: var(--testo-2);
+.home__nome {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: -8px;
 }
 
 .home__piede {
   margin-top: auto;
-}
-
-.home__confronto {
-  gap: 4px;
-  padding: 12px 14px;
-}
-
-.home__confronto .testo-2 {
-  font-size: 14px;
 }

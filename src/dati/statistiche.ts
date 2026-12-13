@@ -1,7 +1,7 @@
-import { PARAMETRI, type GiornoStorico } from '../modello/forma';
+import type { GiornoStorico } from '../modello/forma';
 import { aggiungiGiorni, lunediDi } from '../util/giorni';
-import { obiettivoAl } from './sessioni';
-import { TIPI, type Dati, type Sessione, type Tipo } from './tipi';
+import { contaSettimana, obiettivoAl, type Conteggio } from './sessioni';
+import type { Dati, Obiettivo, Sessione } from './tipi';
 
 /** Lo storico degli ultimi `giorni` giorni, oggi compreso. */
 export function curvaForma(storico: readonly GiornoStorico[], oggi: string, giorni = 84): GiornoStorico[] {
@@ -11,8 +11,8 @@ export function curvaForma(storico: readonly GiornoStorico[], oggi: string, gior
 
 export interface Settimana {
   lunedi: string;
-  fatte: number; // al massimo 2 al giorno, come nel modello
-  obiettivo: number;
+  fatte: Conteggio; // al massimo 2 al giorno, come nel modello
+  obiettivo: Obiettivo;
 }
 
 /** Allenamenti contro obiettivo nelle ultime `n` settimane, la corrente compresa, da quella di `dataInizio`. */
@@ -21,8 +21,6 @@ export function allenamentiPerSettimana(
   oggi: string,
   n = 8,
 ): Settimana[] {
-  const perGiorno = new Map<string, number>();
-  for (const s of dati.sessioni) perGiorno.set(s.data, (perGiorno.get(s.data) ?? 0) + 1);
   const questa = lunediDi(oggi);
   const prima = lunediDi(dati.dataInizio);
   const lunedi0 = aggiungiGiorni(questa, -7 * (n - 1));
@@ -30,58 +28,31 @@ export function allenamentiPerSettimana(
   const quante = Math.round((Date.parse(questa) - Date.parse(da)) / (7 * 864e5)) + 1;
   return Array.from({ length: quante }, (_, i) => {
     const lunedi = aggiungiGiorni(da, 7 * i);
-    let fatte = 0;
-    for (let g = 0; g < 7; g++) fatte += Math.min(PARAMETRI.maxSessioniGiorno, perGiorno.get(aggiungiGiorni(lunedi, g)) ?? 0);
+    const { fatte } = contaSettimana(dati.sessioni, lunedi);
     const domenica = aggiungiGiorni(lunedi, 6);
     return { lunedi, fatte, obiettivo: obiettivoAl(dati, domenica < oggi ? domenica : oggi) };
   });
 }
 
-export interface PerTipo {
-  tipo: Tipo;
-  sessioni: number;
-  minuti: number;
-}
-
-/** Sessioni e minuti per tipo negli ultimi `giorni` giorni. */
-export function perTipo(sessioni: readonly Sessione[], oggi: string, giorni = 84): PerTipo[] {
-  const da = aggiungiGiorni(oggi, -(giorni - 1));
-  return TIPI.map((tipo) => {
-    const elenco = sessioni.filter((s) => s.tipo === tipo && s.data >= da && s.data <= oggi);
-    return { tipo, sessioni: elenco.length, minuti: elenco.reduce((t, s) => t + s.durataMin, 0) };
-  });
-}
-
-export interface RecordKg {
-  nome: string;
-  kg: number;
-  data: string;
-}
-
-export interface RecordPasso {
-  minPerKm: number;
+export interface RecordCorsa {
+  /** min/km per il passo, km per la distanza */
+  valore: number;
   km: number;
   data: string;
 }
 
-/** Kg massimi per esercizio (il primo giorno in cui sono stati raggiunti) e passo migliore nella corsa. */
-export function record(sessioni: readonly Sessione[]): { kg: RecordKg[]; passo: RecordPasso | null } {
-  const kg = new Map<string, RecordKg>();
-  let passo: RecordPasso | null = null;
+/** Record della corsa: passo migliore e corsa più lunga (il primo giorno in cui sono stati raggiunti). */
+export function record(sessioni: readonly Sessione[]): { passo: RecordCorsa | null; distanza: RecordCorsa | null } {
+  let passo: RecordCorsa | null = null;
+  let distanza: RecordCorsa | null = null;
   const ordinate = [...sessioni].sort((a, b) => a.data.localeCompare(b.data) || a.creataIl.localeCompare(b.creataIl));
   for (const s of ordinate) {
-    for (const e of s.esercizi ?? []) {
-      if (e.kg === undefined || e.kg <= 0) continue;
-      const chiave = e.nome.trim().toLocaleLowerCase('it');
-      const att = kg.get(chiave);
-      if (!att || e.kg > att.kg) kg.set(chiave, { nome: att?.nome ?? e.nome.trim(), kg: e.kg, data: s.data });
-    }
-    if (s.tipo === 'corsa' && s.distanzaKm && s.distanzaKm > 0) {
-      const p = s.durataMin / s.distanzaKm;
-      if (!passo || p < passo.minPerKm) passo = { minPerKm: p, km: s.distanzaKm, data: s.data };
-    }
+    if (s.tipo !== 'corsa' || !s.distanzaKm || s.distanzaKm <= 0) continue;
+    const p = s.durataMin / s.distanzaKm;
+    if (!passo || p < passo.valore) passo = { valore: p, km: s.distanzaKm, data: s.data };
+    if (!distanza || s.distanzaKm > distanza.valore) distanza = { valore: s.distanzaKm, km: s.distanzaKm, data: s.data };
   }
-  return { kg: [...kg.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'it')), passo };
+  return { passo, distanza };
 }
 
 /** "5:42 /km" */

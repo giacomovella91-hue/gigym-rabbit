@@ -1,5 +1,4 @@
-import type { Settimana, PerTipo } from '../dati/statistiche';
-import { NOMI_TIPO } from '../dati/tipi';
+import type { Settimana } from '../dati/statistiche';
 import type { GiornoStorico } from '../modello/forma';
 import { daGiornoLocale } from '../util/data';
 import './grafici.css';
@@ -71,59 +70,47 @@ export function GraficoForma({
   );
 }
 
-/** Allenamenti per settimana, con l'obiettivo di ogni settimana. */
+/** Per ogni settimana due colonne, corsa e palestra, con il segno del loro obiettivo. */
 export function GraficoSettimane({ settimane }: { settimane: Settimana[] }) {
-  const max = Math.max(4, ...settimane.map((s) => Math.max(s.fatte, s.obiettivo)));
-  const largo = (L - M.dx) / settimane.length;
+  const max = Math.max(3, ...settimane.flatMap((s) => [s.fatte.corsa, s.fatte.palestra, s.obiettivo.corsa, s.obiettivo.palestra]));
+  const largo = L / settimane.length;
   const alto = H - M.su - M.giu - 12;
   const y = (v: number) => M.su + 12 + (1 - v / max) * alto;
+  const w = Math.min(14, (largo - 10) / 2);
   return (
-    <svg className="grafico" viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Allenamenti per settimana contro l'obiettivo">
+    <svg className="grafico" viewBox={`0 0 ${L} ${H}`} role="img" aria-label="Corsa e palestra per settimana, con gli obiettivi">
       <line className="grafico__griglia" x1={0} x2={L} y1={y(0)} y2={y(0)} />
       {settimane.map((s, i) => {
         const cx = i * largo + largo / 2;
-        const w = Math.min(22, largo - 12);
+        const colonne = [
+          { k: 'corsa' as const, x: cx - w - 1 },
+          { k: 'palestra' as const, x: cx + 1 },
+        ];
         return (
           <g key={s.lunedi}>
-            {s.fatte > 0 && (
-              <rect
-                className={`grafico__colonna${s.fatte >= s.obiettivo ? ' grafico__colonna--fatto' : ''}`}
-                x={cx - w / 2}
-                y={y(s.fatte)}
-                width={w}
-                height={y(0) - y(s.fatte)}
-                style={{ animationDelay: `${i * 70}ms` }}
-              />
-            )}
-            <line className="grafico__obiettivo" x1={cx - largo / 2 + 4} x2={cx + largo / 2 - 4} y1={y(s.obiettivo)} y2={y(s.obiettivo)} />
-            <text x={cx} y={y(s.fatte) - 5} textAnchor="middle" style={{ fill: 'var(--testo)' }}>
-              {s.fatte}
-            </text>
+            {colonne.map(({ k, x }) => (
+              <g key={k}>
+                {s.fatte[k] > 0 && (
+                  <rect
+                    className={`grafico__colonna grafico__colonna--${k}`}
+                    x={x}
+                    y={y(s.fatte[k])}
+                    width={w}
+                    height={y(0) - y(s.fatte[k])}
+                    style={{ animationDelay: `${i * 70}ms` }}
+                  />
+                )}
+                {s.obiettivo[k] > 0 && (
+                  <line className="grafico__obiettivo" x1={x - 1} x2={x + w + 1} y1={y(s.obiettivo[k])} y2={y(s.obiettivo[k])} />
+                )}
+              </g>
+            ))}
             <text x={cx} y={H - 4} textAnchor="middle">
-              {i === settimane.length - 1 ? 'ora' : dataCorta(s.lunedi).replace(' ', ' ')}
+              {i === settimane.length - 1 ? 'ora' : dataCorta(s.lunedi).replace(' ', '\u00a0')}
             </text>
           </g>
         );
       })}
     </svg>
-  );
-}
-
-export function BarrePerTipo({ dati }: { dati: PerTipo[] }) {
-  const max = Math.max(1, ...dati.map((d) => d.sessioni));
-  return (
-    <ul className="barre-tipo">
-      {dati.map((d, i) => (
-        <li key={d.tipo}>
-          <span>{NOMI_TIPO[d.tipo]}</span>
-          <span className="barre-tipo__barra" aria-hidden="true">
-            <span style={{ width: `${(d.sessioni / max) * 100}%`, animationDelay: `${i * 80}ms` }} />
-          </span>
-          <span className="numero testo-2" style={{ fontSize: 13 }}>
-            {d.sessioni} · {d.minuti} min
-          </span>
-        </li>
-      ))}
-    </ul>
   );
 }

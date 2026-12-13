@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aggiungiAlCatalogo,
   obiettivoAl,
+  obiettivoTotaleAl,
   settimanaCorrente,
   ultimiValoriEsercizio,
   ultimoTipo,
@@ -47,11 +48,11 @@ describe('esercizi', () => {
   ];
 
   it('ricompila con i valori dell\'ultima volta, senza badare alle maiuscole', () => {
-    expect(ultimiValoriEsercizio(elenco, 'Squat')).toEqual({ nome: 'Squat', serie: 4, ripetizioni: 8, kg: 35 });
+    expect(ultimiValoriEsercizio(elenco, 'Squat')).toEqual({ nome: 'Squat', serie: 4, ripetizioni: 8 });
     expect(ultimiValoriEsercizio(elenco, 'Plank')).toEqual({ nome: 'Plank', serie: 3, ripetizioni: 1 });
   });
 
-  it('un esercizio mai fatto parte da 3 × 10 senza kg', () => {
+  it('un esercizio mai fatto parte da 3 × 10', () => {
     expect(ultimiValoriEsercizio(elenco, 'Affondi')).toEqual({ nome: 'Affondi', serie: 3, ripetizioni: 10 });
   });
 
@@ -61,22 +62,23 @@ describe('esercizi', () => {
 });
 
 describe('settimana corrente', () => {
-  const obiettivi = [{ da: '2027-01-01', valore: 3 }, { da: '2027-01-11', valore: 4 }];
+  const obiettivi = [{ da: '2027-01-01', corsa: 1, palestra: 2 }, { da: '2027-01-11', corsa: 2, palestra: 2 }];
 
   it('va da lunedì a domenica e conta al massimo 2 sessioni al giorno', () => {
     // mercoledì 13 gennaio 2027
     const sessioni = [
       s('2027-01-10'), // domenica della settimana prima
-      s('2027-01-11'),
-      s('2027-01-13'), s('2027-01-13'), s('2027-01-13'),
+      s('2027-01-11', { tipo: 'corsa' }),
+      s('2027-01-13', { tipo: 'yoga' }), s('2027-01-13', { tipo: 'corsa' }), s('2027-01-13', { tipo: 'pesi' }),
     ];
     const w = settimanaCorrente({ sessioni, obiettivi }, '2027-01-13');
     expect(w.giorni.map((g) => g.data)).toEqual([
       '2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15', '2027-01-16', '2027-01-17',
     ]);
-    expect(w.giorni.map((g) => g.sessioni)).toEqual([1, 0, 3, 0, 0, 0, 0]);
-    expect(w.fatte).toBe(3);
-    expect(w.obiettivo).toBe(4);
+    // la terza del 13 non conta: valgono le prime due registrate
+    expect(w.giorni.map((g) => [g.corsa, g.palestra])).toEqual([[1, 0], [0, 0], [1, 1], [0, 0], [0, 0], [0, 0], [0, 0]]);
+    expect(w.fatte).toEqual({ corsa: 2, palestra: 1 });
+    expect(w.obiettivo).toEqual({ da: '2027-01-11', corsa: 2, palestra: 2 });
   });
 
   it('di domenica la settimana è quella appena finita', () => {
@@ -84,8 +86,9 @@ describe('settimana corrente', () => {
   });
 
   it('obiettivo in vigore', () => {
-    expect(obiettivoAl({ obiettivi }, '2027-01-10')).toBe(3);
-    expect(obiettivoAl({ obiettivi }, '2027-01-11')).toBe(4);
-    expect(obiettivoAl({ obiettivi }, '2026-12-01')).toBe(3);
+    expect(obiettivoTotaleAl({ obiettivi }, '2027-01-10')).toBe(3);
+    expect(obiettivoTotaleAl({ obiettivi }, '2027-01-11')).toBe(4);
+    expect(obiettivoTotaleAl({ obiettivi }, '2026-12-01')).toBe(3);
+    expect(obiettivoAl({ obiettivi }, '2027-01-12').corsa).toBe(2);
   });
 });

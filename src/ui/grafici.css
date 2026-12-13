@@ -47,7 +47,7 @@
   animation: grafico-cresce 480ms steps(6, end) both;
 }
 
-.grafico__colonna--fatto {
+.grafico__colonna--palestra {
   fill: var(--oro);
 }
 
@@ -57,9 +57,8 @@
 }
 
 .grafico__obiettivo {
-  stroke: var(--oro-chiaro);
+  stroke: var(--testo);
   stroke-width: 2;
-  stroke-dasharray: 3 3;
 }
 
 .legenda {
@@ -80,46 +79,9 @@
   height: 10px;
 }
 
-.barre-tipo {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.barre-tipo li {
-  display: grid;
-  grid-template-columns: 96px 1fr auto;
-  align-items: center;
-  gap: 10px;
-}
-
-.barre-tipo__barra {
-  height: 10px;
-  border-radius: 2px;
-  background: var(--bordo);
-  overflow: hidden;
-}
-
-.barre-tipo__barra span {
-  display: block;
-  height: 100%;
-  background: var(--argento);
-  transform-origin: left;
-  animation: barra-cresce 480ms steps(6, end) both;
-}
-
-@keyframes barra-cresce {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .grafico__linea,
-  .grafico__colonna,
-  .barre-tipo__barra span {
+  .grafico__colonna {
     animation: dissolvenza-dentro 300ms linear both;
   }
 }

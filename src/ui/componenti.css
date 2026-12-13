@@ -35,54 +35,48 @@
 }
 
 /* Settimana */
-.settimana {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+.settimana__griglia {
+  display: grid;
+  grid-template-columns: 84px repeat(7, 1fr) 40px;
+  align-items: center;
+  gap: 8px 6px;
 }
 
-.settimana__testa {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+.settimana__riga {
+  display: contents;
+}
+
+.settimana__nome {
+  font-weight: 500;
+}
+
+.settimana__lettera {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--testo-3);
+  text-align: center;
+}
+
+.settimana__lettera--oggi {
+  color: var(--testo);
 }
 
 .settimana__conteggio {
   display: inline-block;
   font-family: var(--font-mono);
   font-size: 15px;
-  color: var(--testo);
+  color: var(--testo-2);
+  text-align: right;
 }
 
 .settimana__conteggio--fatto {
   color: var(--oro);
 }
 
-.settimana__giorni {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.settimana__giorno {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.settimana__lettera {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--testo-2);
-}
-
 .settimana__casella {
+  justify-self: center;
   width: 100%;
-  max-width: 36px;
+  max-width: 30px;
   aspect-ratio: 1;
   border: 1px solid var(--bordo);
   border-radius: 8px;
@@ -216,4 +210,29 @@ textarea.campo {
 
 .settimana__casella--appena {
   animation: anim-scatto 360ms steps(3, end) 300ms 1 both;
+}
+
+/* Obiettivo: corsa e palestra */
+.obiettivo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.obiettivo__riga {
+  display: grid;
+  grid-template-columns: 1fr 48px 40px 48px;
+  align-items: center;
+  gap: 8px;
+}
+
+.obiettivo__nome {
+  display: flex;
+  flex-direction: column;
+  font-weight: 500;
+}
+
+.obiettivo__nome .testo-3 {
+  font-size: 13px;
+  font-weight: 400;
 }

@@ -29,11 +29,7 @@ type Schermata =
 const installata = inModalitaApp();
 const consentita = installata || import.meta.env.DEV;
 
-function cambioForma(prima: number, dopo: number): string {
-  const a = formaIntera(prima);
-  const b = formaIntera(dopo);
-  return a === b ? `La forma di oggi resta ${a}.` : `Forma di oggi: ${a} → ${b}.`;
-}
+const cambioForma = (prima: number, dopo: number) => `forma ${formaIntera(prima)} → ${formaIntera(dopo)}`;
 
 export function App() {
   const [prontaOffline, setProntaOffline] = useState(false);
@@ -89,16 +85,14 @@ export function App() {
     tocco();
     const esito = modificaSessione(dati, sessione, oggi);
     await sostituisci(esito.dati);
-    statistiche(`Allenamento modificato. ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
+    statistiche(`Modificato · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
   }
 
   async function elimina(sessione: Sessione) {
     tocco();
     const esito = eliminaSessione(dati, sessione.id, oggi);
     await sostituisci(esito.dati);
-    statistiche(
-      `Allenamento eliminato. ${cambioForma(esito.formaPrima, esito.formaDopo)} Gli stati già scoperti restano nell'album.`,
-    );
+    statistiche(`Eliminato · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
   }
 
   let schermo;
@@ -141,7 +135,7 @@ export function App() {
         );
         break;
       case 'dopo':
-        schermo = <Dopo esito={schermata.esito} oggi={oggi} onTorna={home} />;
+        schermo = <Dopo esito={schermata.esito} onTorna={home} />;
         break;
       case 'statistiche':
         schermo = (

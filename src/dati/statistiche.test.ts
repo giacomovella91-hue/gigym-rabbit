@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { cambiaObiettivo, eliminaSessione, modificaSessione } from './modifica';
 import { formaDaDati } from './forma-dati';
 import { registraSessione } from './registra';
-import { obiettivoAl } from './sessioni';
-import { allenamentiPerSettimana, curvaForma, passoTesto, perTipo, record, sessioniRecenti } from './statistiche';
+import { obiettivoTotaleAl } from './sessioni';
+import { allenamentiPerSettimana, curvaForma, passoTesto, record, sessioniRecenti } from './statistiche';
 import { datiIniziali, type Sessione } from './tipi';
 
 let n = 0;
@@ -21,17 +21,17 @@ describe('statistiche', () => {
     expect(c[0].data).toBe('2026-10-19');
   });
 
-  it('settimane: da lunedì, al massimo 2 al giorno, obiettivo della settimana', () => {
+  it('settimane: corsa e palestra, al massimo 2 al giorno, obiettivo della settimana', () => {
     const dati = {
       dataInizio: '2026-12-01',
-      obiettivi: [{ da: '2027-01-01', valore: 3 }, { da: '2027-01-13', valore: 4 }],
-      sessioni: [s('2027-01-04'), s('2027-01-04'), s('2027-01-04'), s('2027-01-06'), s('2027-01-11')],
+      obiettivi: [{ da: '2027-01-01', corsa: 1, palestra: 2 }, { da: '2027-01-13', corsa: 1, palestra: 3 }],
+      sessioni: [s('2027-01-04'), s('2027-01-04', { tipo: 'corsa' }), s('2027-01-04'), s('2027-01-06', { tipo: 'yoga' }), s('2027-01-11')],
     };
     const w = allenamentiPerSettimana(dati, '2027-01-13', 3);
-    expect(w).toEqual([
-      { lunedi: '2026-12-28', fatte: 0, obiettivo: 3 },
-      { lunedi: '2027-01-04', fatte: 3, obiettivo: 3 },
-      { lunedi: '2027-01-11', fatte: 1, obiettivo: 4 },
+    expect(w.map((x) => [x.lunedi, x.fatte, x.obiettivo.palestra])).toEqual([
+      ['2026-12-28', { corsa: 0, palestra: 0 }, 2],
+      ['2027-01-04', { corsa: 1, palestra: 2 }, 2],
+      ['2027-01-11', { corsa: 0, palestra: 1 }, 3],
     ]);
     // niente settimane prima di quella di dataInizio
     expect(allenamentiPerSettimana({ ...dati, dataInizio: '2027-01-06' }, '2027-01-13', 8).map((x) => x.lunedi)).toEqual([
@@ -40,27 +40,20 @@ describe('statistiche', () => {
     ]);
   });
 
-  it('per tipo: sessioni e minuti nelle ultime 12 settimane', () => {
-    const el = [s('2027-01-10', { tipo: 'corsa', durataMin: 30 }), s('2027-01-09', { tipo: 'corsa', durataMin: 40 }), s('2026-01-01', { tipo: 'yoga' })];
-    const r = perTipo(el, '2027-01-10');
-    expect(r.find((x) => x.tipo === 'corsa')).toEqual({ tipo: 'corsa', sessioni: 2, minuti: 70 });
-    expect(r.find((x) => x.tipo === 'yoga')?.sessioni).toBe(0);
-  });
-
-  it('record: kg massimi (primo giorno raggiunto) e passo migliore', () => {
+  it('record della corsa: passo migliore e distanza più lunga', () => {
     const el = [
       s('2027-01-04', { esercizi: [{ nome: 'Squat', serie: 3, ripetizioni: 10, kg: 40 }] }),
-      s('2027-01-06', { esercizi: [{ nome: 'squat', serie: 3, ripetizioni: 8, kg: 45 }, { nome: 'Plank', serie: 3, ripetizioni: 1 }] }),
-      s('2027-01-08', { esercizi: [{ nome: 'Squat', serie: 3, ripetizioni: 8, kg: 45 }] }),
       s('2027-01-05', { tipo: 'corsa', durataMin: 30, distanzaKm: 5 }),
       s('2027-01-07', { tipo: 'corsa', durataMin: 60, distanzaKm: 11 }),
+      s('2027-01-08', { tipo: 'corsa', durataMin: 70, distanzaKm: 11 }),
       s('2027-01-09', { tipo: 'corsa', durataMin: 20 }),
     ];
     const r = record(el);
-    expect(r.kg).toEqual([{ nome: 'Squat', kg: 45, data: '2027-01-06' }]);
     expect(r.passo?.data).toBe('2027-01-07');
-    expect(passoTesto(r.passo!.minPerKm)).toBe('5:27 /km');
+    expect(passoTesto(r.passo!.valore)).toBe('5:27 /km');
+    expect(r.distanza).toEqual({ valore: 11, km: 11, data: '2027-01-07' });
     expect(passoTesto(5.999)).toBe('6:00 /km');
+    expect(record([])).toEqual({ passo: null, distanza: null });
   });
 
   it('sessioni dalla più recente', () => {
@@ -95,10 +88,21 @@ describe('modifica ed eliminazione', () => {
 
   it('cambio di obiettivo: vale da oggi, sostituisce un cambio dello stesso giorno', () => {
     let d = datiIniziali('2027-01-04');
-    d = cambiaObiettivo(d, 4, '2027-01-10');
-    d = cambiaObiettivo(d, 5, '2027-01-10');
-    expect(d.obiettivi).toEqual([{ da: '2027-01-04', valore: 3 }, { da: '2027-01-10', valore: 5 }]);
-    expect(obiettivoAl(d, '2027-01-09')).toBe(3);
-    expect(obiettivoAl(d, '2027-01-10')).toBe(5);
+    d = cambiaObiettivo(d, { corsa: 2, palestra: 2 }, '2027-01-10');
+    d = cambiaObiettivo(d, { corsa: 2, palestra: 3 }, '2027-01-10');
+    expect(d.obiettivi).toEqual([{ da: '2027-01-04', corsa: 1, palestra: 2 }, { da: '2027-01-10', corsa: 2, palestra: 3 }]);
+    expect(obiettivoTotaleAl(d, '2027-01-09')).toBe(3);
+    expect(obiettivoTotaleAl(d, '2027-01-10')).toBe(5);
+  });
+
+  it('una sessione prima dell\'inizio sposta l\'inizio e aggiunge punti', () => {
+    const d = datiIniziali('2027-01-10');
+    const r = registraSessione(d, s('2027-01-09'), '2027-01-10');
+    expect(r.dati.dataInizio).toBe('2027-01-09');
+    expect(r.effetto.delta).toBeGreaterThan(6);
+    expect(formaDaDati(r.dati, '2027-01-10').forma).toBeCloseTo(r.effetto.formaDopo, 9);
+    // modificare spostando la data prima dell'inizio fa lo stesso
+    const m = modificaSessione(r.dati, { ...r.sessione, data: '2027-01-05' }, '2027-01-10');
+    expect(m.dati.dataInizio).toBe('2027-01-05');
   });
 });

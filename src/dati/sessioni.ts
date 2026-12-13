@@ -1,6 +1,6 @@
 import { PARAMETRI } from '../modello/forma';
 import { aggiungiGiorni, lunediDi } from '../util/giorni';
-import type { Dati, Esercizio, Sessione, Tipo } from './tipi';
+import { categoria, totale, type Dati, type Esercizio, type Obiettivo, type Sessione, type Tipo } from './tipi';
 
 export const DURATA_PREDEFINITA = 45;
 export const FATICA_PREDEFINITA = 6;
@@ -29,7 +29,7 @@ export function valoriProposti(sessioni: readonly Sessione[], tipo: Tipo): { dur
 
 const stessoNome = (a: string, b: string) => a.trim().toLocaleLowerCase('it') === b.trim().toLocaleLowerCase('it');
 
-/** Serie, ripetizioni e kg dell'ultima volta che ha fatto questo esercizio. */
+/** Serie e ripetizioni dell'ultima volta che ha fatto questo esercizio. */
 export function ultimiValoriEsercizio(sessioni: readonly Sessione[], nome: string): Esercizio {
   const u = piuRecente(sessioni, (s) => !!s.esercizi?.some((e) => stessoNome(e.nome, nome)));
   const e = u?.esercizi?.find((x) => stessoNome(x.nome, nome));
@@ -38,7 +38,6 @@ export function ultimiValoriEsercizio(sessioni: readonly Sessione[], nome: strin
     serie: e?.serie ?? SERIE_PREDEFINITE,
     ripetizioni: e?.ripetizioni ?? RIPETIZIONI_PREDEFINITE,
   };
-  if (e?.kg !== undefined) r.kg = e.kg;
   return r;
 }
 
@@ -52,34 +51,49 @@ export function aggiungiAlCatalogo(catalogo: readonly string[], nomi: readonly s
   return risultato;
 }
 
-export function obiettivoAl(dati: Pick<Dati, 'obiettivi'>, giorno: string): number {
+/** L'obiettivo in vigore quel giorno. */
+export function obiettivoAl(dati: Pick<Dati, 'obiettivi'>, giorno: string): Obiettivo {
   const ordinati = [...dati.obiettivi].sort((a, b) => a.da.localeCompare(b.da));
-  let v = dati.obiettivi[0].valore; // come nel modello: prima del primo vale il primo dell'elenco
-  for (const o of ordinati) if (o.da <= giorno) v = o.valore;
+  let v = dati.obiettivi[0]; // come nel modello: prima del primo vale il primo dell'elenco
+  for (const o of ordinati) if (o.da <= giorno) v = o;
   return v;
 }
 
+/** Il totale settimanale in vigore quel giorno: è quello che usa il coniglio. */
+export const obiettivoTotaleAl = (dati: Pick<Dati, 'obiettivi'>, giorno: string) => totale(obiettivoAl(dati, giorno));
+
 export interface GiornoSettimana {
   data: string;
-  sessioni: number;
+  corsa: number;
+  palestra: number;
+}
+
+export interface Conteggio {
+  corsa: number;
+  palestra: number;
 }
 
 /**
- * La settimana di oggi, da lunedì a domenica. `fatte` conta le sessioni
- * come il modello: al massimo 2 al giorno.
+ * Sessioni per categoria in una settimana. Come nel modello contano al massimo
+ * 2 sessioni al giorno: se in un giorno sono di più, valgono le prime registrate.
  */
+export function contaSettimana(sessioni: readonly Sessione[], lunedi: string): { giorni: GiornoSettimana[]; fatte: Conteggio } {
+  const giorni: GiornoSettimana[] = Array.from({ length: 7 }, (_, i) => ({ data: aggiungiGiorni(lunedi, i), corsa: 0, palestra: 0 }));
+  const ordinate = [...sessioni].sort((a, b) => a.creataIl.localeCompare(b.creataIl));
+  for (const s of ordinate) {
+    const g = giorni.find((x) => x.data === s.data);
+    if (g && g.corsa + g.palestra < PARAMETRI.maxSessioniGiorno) g[categoria(s.tipo)]++;
+  }
+  const fatte = giorni.reduce((t, g) => ({ corsa: t.corsa + g.corsa, palestra: t.palestra + g.palestra }), { corsa: 0, palestra: 0 });
+  return { giorni, fatte };
+}
+
+/** La settimana di oggi, da lunedì a domenica, con l'obiettivo in vigore oggi. */
 export function settimanaCorrente(
   dati: Pick<Dati, 'sessioni' | 'obiettivi'>,
   oggi: string,
-): { giorni: GiornoSettimana[]; fatte: number; obiettivo: number } {
-  const lunedi = lunediDi(oggi);
-  const giorni = Array.from({ length: 7 }, (_, i) => ({ data: aggiungiGiorni(lunedi, i), sessioni: 0 }));
-  for (const s of dati.sessioni) {
-    const g = giorni.find((x) => x.data === s.data);
-    if (g) g.sessioni++;
-  }
-  const fatte = giorni.reduce((t, g) => t + Math.min(PARAMETRI.maxSessioniGiorno, g.sessioni), 0);
-  return { giorni, fatte, obiettivo: obiettivoAl(dati, oggi) };
+): { giorni: GiornoSettimana[]; fatte: Conteggio; obiettivo: Obiettivo } {
+  return { ...contaSettimana(dati.sessioni, lunediDi(oggi)), obiettivo: obiettivoAl(dati, oggi) };
 }
 
 export function nuovoId(): string {

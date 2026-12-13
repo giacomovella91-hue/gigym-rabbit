@@ -11,7 +11,7 @@ Un'unica utente, nessun account e nessun server: i dati restano sul telefono e s
 - Non cambiare i parametri del modello di forma (`riferimento/forma.mjs`, `PARAMETRI`) senza chiedere: sono stati tarati con simulazioni.
 - Interfaccia in italiano. Tono semplice, niente entusiasmo finto.
 - Niente analytics, tracciamento o chiamate di rete. I font si includono nel progetto, non vanno presi da Google Fonts.
-- La UX deve restare minimale: poche schermate, pochi tocchi per registrare un allenamento, dati mostrati in modo semplice.
+- La UX deve restare minimale: poche schermate, pochi tocchi per registrare un allenamento, dati mostrati in modo semplice. Poco testo: niente paragrafi di spiegazione, etichette brevi.
 
 ## Stack
 
@@ -38,7 +38,8 @@ In breve:
 - Ogni giorno la forma si moltiplica per `exp(-1/21)`.
 - Ogni sessione aggiunge `70 × (1 − exp(−7/21)) / obiettivo` punti, circa 6,6 con obiettivo 3. Contano al massimo 2 sessioni al giorno.
 - 20 stati da 5 punti. Il livello sale quando `forma >= livello×5 + 1` e scende solo quando `forma < (livello−1)×5 − 6`. Le soglie asimmetriche servono a non farlo andare avanti e indietro tra due sessioni.
-- L'obiettivo settimanale ha una storia (`obiettivi: [{da, valore}]`): se lei lo cambia, vale da quel giorno in poi.
+- L'obiettivo settimanale è diviso in corsa e palestra (pesi, yoga, corsi) e ha una storia (`obiettivi: [{da, corsa, palestra}]`): se lei lo cambia, vale da quel giorno in poi. Il modello usa il totale `corsa + palestra` come `obiettivo`.
+- Si può registrare qualsiasi giorno passato: una sessione prima di `dataInizio` sposta `dataInizio` a quel giorno.
 - Lo stato non si salva: si ricalcola ogni volta dalle sessioni, da `dataInizio` a oggi. Va ricalcolato all'apertura e quando l'app torna in primo piano (`visibilitychange`), perché la forma cala anche nei giorni senza aperture.
 
 Comportamento atteso con obiettivo 3: chi fa 3 sessioni a settimana arriva allo stato 13 in circa 8 settimane e lì si ferma, con 4 arriva al 17, con 5 al 20. Fermandosi del tutto perde uno stato ogni 3-5 giorni.
@@ -47,7 +48,7 @@ Comportamento atteso con obiettivo 3: chi fa 3 sessioni a settimana arriva allo 
 
 ```ts
 type Tipo = 'pesi' | 'corsa' | 'yoga' | 'corsi';
-interface Esercizio { nome: string; serie: number; ripetizioni: number; kg?: number }
+interface Esercizio { nome: string; serie: number; ripetizioni: number; kg?: number }  // kg non più mostrati, si conservano se c'erano
 interface Sessione {
   id: string; data: string;            // 'YYYY-MM-DD', giorno locale dell'utente
   tipo: Tipo; durataMin: number; fatica: number;   // fatica 1..10
@@ -56,9 +57,9 @@ interface Sessione {
   note?: string; creataIl: string;     // ISO timestamp
 }
 interface Dati {
-  versione: 1;
+  versione: 2;                         // la 1 aveva obiettivi { da, valore }: si converte all'import
   dataInizio: string; formaIniziale: number;
-  obiettivi: { da: string; valore: number }[];
+  obiettivi: { da: string; corsa: number; palestra: number }[];
   sessioni: Sessione[];
   catalogoEsercizi: string[];          // nomi creati da lei, per ricompilare
   scoperte: { livello: number; data: string }[];  // album: una volta scoperto, resta
@@ -90,14 +91,14 @@ Navigazione: la Home è il centro e non c'è una barra di schede. Nella Home in 
    - Il pannello del coniglio, con griglia sottile e angoli oro, che mostra "LIV 13 / 20" e "FORMA 64". Toccando la pancia si aprono le Statistiche: l'area del tocco è il centro del pannello, almeno 120×120.
    - Nome e descrizione dello stato.
    - Barra a 20 segmenti con la scritta "Prossimo stato a 66".
-   - La settimana corrente da lunedì a domenica, con i giorni allenati in oro e il conteggio "3 / 4".
+   - La settimana corrente da lunedì a domenica in due righe, Corsa e Palestra, con i giorni allenati in oro e il conteggio di ciascuna ("1/1", "2/3").
    - In basso il pulsante oro "Registra allenamento".
 2. **Registra**
    - Tipo (4 pulsanti).
    - Data: oggi per default, modificabile per registrare il giorno prima.
    - Durata a passi di 5 minuti.
    - Fatica da 1 a 10.
-   - Per i pesi: lista di esercizi. Lei li aggiunge e li sceglie dal suo catalogo, e serie, ripetizioni e kg sono già compilati con i valori dell'ultima volta.
+   - Per i pesi: lista di esercizi. Lei li aggiunge e li sceglie dal suo catalogo, e serie e ripetizioni sono già compilate con i valori dell'ultima volta. Niente kg.
    - Per la corsa: km, facoltativi.
    - Note facoltative.
    - Pulsante "Salva e nutri il coniglio".
@@ -110,17 +111,16 @@ Navigazione: la Home è il centro e non c'è una barra di schede. Nella Home in 
    - Pulsante "Torna al coniglio".
 4. **Statistiche**
    - Curva di forma delle ultime 12 settimane, presa dallo storico.
-   - Allenamenti contro obiettivo nelle ultime 8 settimane.
-   - Allenamenti per tipo nelle ultime 12 settimane.
-   - Record personali: kg massimi per esercizio, passo migliore nella corsa se ci sono i km.
+   - Allenamenti contro obiettivo nelle ultime 8 settimane, corsa e palestra affiancate.
+   - Record della corsa: passo migliore e distanza più lunga, se ci sono i km.
    - Ultime sessioni, che si possono modificare ed eliminare. L'eliminazione chiede conferma.
    - Link all'Album.
 5. **Album:** 20 caselle. Gli stati scoperti mostrano sprite, nome e data della scoperta; gli altri solo la sagoma e "???".
 6. **Impostazioni**
-   - Obiettivo settimanale da 1 a 7.
+   - Obiettivo settimanale: corsa e palestra, da 0 a 7 ciascuno, totale almeno 1.
    - Esporta e importa i dati.
    - Una riga che ricorda di fare l'export prima di cambiare telefono.
-7. **Primo avvio** (solo nell'app installata): una schermata con il coniglio dello stato 7 e la scelta dell'obiettivo, 3 per default. `dataInizio` è oggi.
+7. **Primo avvio** (solo nell'app installata): una schermata con il coniglio dello stato 7 e la scelta dell'obiettivo, corsa 1 e palestra 2 per default. `dataInizio` è oggi.
 
 ## Stile
 

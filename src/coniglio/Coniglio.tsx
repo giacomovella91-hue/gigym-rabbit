@@ -42,11 +42,9 @@ interface PropsPannello {
   classeForma?: string;
   /** Tocco sulla pancia: apre le statistiche. */
   onPancia?: () => void;
-  /** Mostra la scritta che spiega il tocco sulla pancia. */
-  suggerimento?: boolean;
 }
 
-export function PannelloConiglio({ livello, forma, coniglio, children, classeForma, onPancia, suggerimento }: PropsPannello) {
+export function PannelloConiglio({ livello, forma, coniglio, children, classeForma, onPancia }: PropsPannello) {
   return (
     <section className="pannello-coniglio" aria-label="Il tuo coniglio">
       <span className="angolo angolo--as" />
@@ -65,7 +63,6 @@ export function PannelloConiglio({ livello, forma, coniglio, children, classeFor
       {onPancia && (
         <button type="button" className="pannello-coniglio__pancia" onClick={onPancia} aria-label="Apri le statistiche" />
       )}
-      {suggerimento && <span className="etichetta pannello-coniglio__suggerimento anim-comparsa">Tocca il coniglio per le statistiche</span>}
       {children}
     </section>
   );

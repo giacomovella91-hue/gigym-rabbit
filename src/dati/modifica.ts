@@ -1,7 +1,7 @@
 import { aggiornaScoperte } from './album';
-import { formaDaDati } from './forma-dati';
+import { conInizioFino, formaDaDati } from './forma-dati';
 import { aggiungiAlCatalogo } from './sessioni';
-import type { Dati, Sessione } from './tipi';
+import type { Dati, Obiettivo, Sessione } from './tipi';
 
 export interface EsitoModifica {
   dati: Dati;
@@ -31,7 +31,7 @@ function applica(dati: Dati, oggi: string, nuovi: Dati): EsitoModifica {
 
 export function modificaSessione(dati: Dati, sessione: Sessione, oggi: string): EsitoModifica {
   return applica(dati, oggi, {
-    ...dati,
+    ...conInizioFino(dati, sessione.data),
     sessioni: dati.sessioni.map((s) => (s.id === sessione.id ? sessione : s)),
     catalogoEsercizi: aggiungiAlCatalogo(dati.catalogoEsercizi, sessione.esercizi?.map((e) => e.nome) ?? []),
   });
@@ -42,6 +42,9 @@ export function eliminaSessione(dati: Dati, id: string, oggi: string): EsitoModi
 }
 
 /** Il nuovo obiettivo vale da oggi; uno già cambiato oggi viene sostituito. */
-export function cambiaObiettivo(dati: Dati, valore: number, oggi: string): Dati {
-  return { ...dati, obiettivi: [...dati.obiettivi.filter((o) => o.da !== oggi), { da: oggi, valore }] };
+export function cambiaObiettivo(dati: Dati, nuovo: Pick<Obiettivo, 'corsa' | 'palestra'>, oggi: string): Dati {
+  return {
+    ...dati,
+    obiettivi: [...dati.obiettivi.filter((o) => o.da !== oggi), { da: oggi, corsa: nuovo.corsa, palestra: nuovo.palestra }],
+  };
 }
