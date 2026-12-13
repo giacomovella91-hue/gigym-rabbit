@@ -1,18 +1,15 @@
-.home {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  max-width: 480px;
-  margin: 0 auto;
-  min-height: calc(100dvh - max(env(safe-area-inset-top), 16px) - max(env(safe-area-inset-bottom), 16px));
-}
-
 .home__testata {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 12px;
-  padding-top: 4px;
+}
+
+.home__titolo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 6px;
 }
 
 .marchio {
@@ -39,12 +36,4 @@
 
 .home__piede {
   margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.home__diagnostica {
-  color: var(--testo-3);
-  text-align: center;
 }

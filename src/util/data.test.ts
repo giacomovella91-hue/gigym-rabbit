@@ -13,3 +13,11 @@ describe('giornoLocale', () => {
     expect(giornoLocale(new Date(2027, 2, 28, 23, 59))).toBe('2027-03-28');
   });
 });
+
+describe('dataBreve', () => {
+  it('formatta in italiano senza spostare il giorno', async () => {
+    const { dataBreve } = await import('./data');
+    expect(dataBreve('2027-03-28')).toBe('28 mar 2027');
+    expect(dataBreve('2026-12-13')).toBe('13 dic 2026');
+  });
+});

@@ -1,0 +1,43 @@
+.installa {
+  justify-content: center;
+  text-align: left;
+}
+
+.installa__coniglio {
+  display: flex;
+  justify-content: center;
+}
+
+.installa h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.installa__passi {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+}
+
+.installa__passi li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.installa__numero {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--oro);
+  padding-top: 2px;
+}
+
+.installa__icona {
+  display: inline-flex;
+  vertical-align: -6px;
+  color: var(--argento);
+}

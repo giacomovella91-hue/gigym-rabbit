@@ -8,6 +8,9 @@ const BASE = '/gigym-rabbit/';
 
 export default defineConfig({
   base: BASE,
+  define: {
+    __VERSIONE__: JSON.stringify(process.env.npm_package_version ?? 'sviluppo'),
+  },
   plugins: [
     react(),
     VitePWA({
@@ -35,6 +38,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         cleanupOutdatedCaches: true,
+        // La nuova versione prende il posto della vecchia appena è scaricata.
+        // Il plugin lo farebbe da solo solo con injectRegister 'auto'.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],

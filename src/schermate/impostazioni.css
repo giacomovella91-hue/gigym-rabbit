@@ -1,0 +1,21 @@
+.testata-secondaria {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: -10px;
+}
+
+.testata-secondaria h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.impostazioni__azioni {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.impostazioni__conferma {
+  border-color: var(--oro);
+}
