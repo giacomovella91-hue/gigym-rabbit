@@ -9,15 +9,17 @@ interface Props {
   oggi: string;
   fatte: number;
   obiettivo: number;
+  /** Giorno appena registrato: la casella fa uno scatto. */
+  appena?: string | null;
 }
 
-export function Settimana({ giorni, oggi, fatte, obiettivo }: Props) {
+export function Settimana({ giorni, oggi, fatte, obiettivo, appena }: Props) {
   return (
     <section className="settimana" aria-label="Questa settimana">
       <div className="settimana__testa">
         <span className="etichetta">Questa settimana</span>
         <span
-          className={`settimana__conteggio${fatte >= obiettivo ? ' settimana__conteggio--fatto' : ''}`}
+          className={`settimana__conteggio${fatte >= obiettivo ? ' settimana__conteggio--fatto' : ''}${appena ? ' anim-scatto' : ''}`}
           aria-label={`${fatte} allenamenti su ${obiettivo}`}
         >
           {fatte} / {obiettivo}
@@ -29,6 +31,7 @@ export function Settimana({ giorni, oggi, fatte, obiettivo }: Props) {
           if (g.sessioni > 0) classi.push('settimana__casella--fatto');
           if (g.data === oggi) classi.push('settimana__casella--oggi');
           if (g.data > oggi) classi.push('settimana__casella--futuro');
+          if (g.data === appena) classi.push('settimana__casella--appena');
           const descrizione =
             g.sessioni === 0 ? 'nessun allenamento' : g.sessioni === 1 ? '1 allenamento' : `${g.sessioni} allenamenti`;
           return (

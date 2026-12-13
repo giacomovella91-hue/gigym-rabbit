@@ -48,6 +48,7 @@
 }
 
 .settimana__conteggio {
+  display: inline-block;
   font-family: var(--font-mono);
   font-size: 15px;
   color: var(--testo);
@@ -186,4 +187,33 @@ textarea.campo {
   font-family: var(--font-mono);
   font-size: 22px;
   color: var(--testo);
+}
+
+/* Linea sotto la barra: quanto manca alla prossima soglia */
+.barra-stati__avanzamento {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bordo);
+  overflow: hidden;
+}
+
+.barra-stati__avanzamento span {
+  display: block;
+  height: 100%;
+  background: var(--argento);
+  transition: width 800ms steps(10, end);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barra-stati__avanzamento span {
+    transition: none;
+  }
+}
+
+.scelta {
+  transition: border-color 160ms steps(2, end), background-color 160ms steps(2, end), color 160ms steps(2, end);
+}
+
+.settimana__casella--appena {
+  animation: anim-scatto 360ms steps(3, end) 300ms 1 both;
 }

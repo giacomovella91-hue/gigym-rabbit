@@ -8,6 +8,7 @@ import { Home } from './schermate/Home';
 import { Impostazioni } from './schermate/Impostazioni';
 import { Installa } from './schermate/Installa';
 import { Registra } from './schermate/Registra';
+import { Tattile, tocco } from './ui/tattile';
 
 type Schermata =
   | { nome: 'home' }
@@ -24,8 +25,15 @@ export function App() {
   const [prontaOffline, setProntaOffline] = useState(false);
   const [aggiornamento, setAggiornamento] = useState(false);
   const [schermata, setSchermata] = useState<Schermata>({ nome: 'home' });
+  // Giorno dell'ultima sessione salvata: la sua casella nella settimana fa uno scatto.
+  const [ultimaSalvata, setUltimaSalvata] = useState<string | null>(null);
   const { stato, sostituisci } = useDati(consentita);
-  const home = () => setSchermata({ nome: 'home' });
+
+  const vai = (s: Schermata) => {
+    if (s.nome !== 'home') setUltimaSalvata(null);
+    setSchermata(s);
+  };
+  const home = () => vai({ nome: 'home' });
 
   useEffect(() => {
     avviaPwa({ onProntaOffline: () => setProntaOffline(true), onAggiornamento: () => setAggiornamento(true) });
@@ -48,45 +56,57 @@ export function App() {
     return (
       <main className="schermata" style={{ justifyContent: 'center' }}>
         <h1>Dati non leggibili</h1>
-        <p className="testo-2">
-          I dati salvati non superano il controllo ({stato.messaggio}). Non li ho modificati.
-        </p>
+        <p className="testo-2">I dati salvati non superano il controllo ({stato.messaggio}). Non li ho modificati.</p>
       </main>
     );
   }
+  const { dati, oggi, forma } = stato;
 
   async function salvaSessione(sessione: Sessione) {
-    if (stato.fase !== 'pronto') return;
-    const esito = registraSessione(stato.dati, sessione, stato.oggi);
+    tocco(); // dentro il gesto del tocco su Salva, prima di qualsiasi attesa
+    const esito = registraSessione(dati, sessione, oggi);
     await sostituisci(esito.dati);
+    setUltimaSalvata(sessione.data);
     setSchermata({ nome: 'dopo', esito });
   }
 
+  let schermo;
   switch (schermata.nome) {
     case 'impostazioni':
-      return (
+      schermo = (
         <Impostazioni
-          dati={stato.dati}
-          oggi={stato.oggi}
+          dati={dati}
+          oggi={oggi}
           installata={installata}
           prontaOffline={prontaOffline}
           onIndietro={home}
           onImporta={sostituisci}
         />
       );
+      break;
     case 'registra':
-      return <Registra dati={stato.dati} oggi={stato.oggi} onAnnulla={home} onSalva={salvaSessione} />;
+      schermo = <Registra dati={dati} oggi={oggi} onAnnulla={home} onSalva={salvaSessione} />;
+      break;
     case 'dopo':
-      return <Dopo esito={schermata.esito} onTorna={home} />;
+      schermo = <Dopo esito={schermata.esito} oggi={oggi} onTorna={home} />;
+      break;
     default:
-      return (
+      schermo = (
         <Home
-          dati={stato.dati}
-          oggi={stato.oggi}
-          forma={stato.forma}
-          onImpostazioni={() => setSchermata({ nome: 'impostazioni' })}
-          onRegistra={() => setSchermata({ nome: 'registra' })}
+          dati={dati}
+          oggi={oggi}
+          forma={forma}
+          appenaSalvata={ultimaSalvata}
+          onImpostazioni={() => vai({ nome: 'impostazioni' })}
+          onRegistra={() => vai({ nome: 'registra' })}
         />
       );
   }
+
+  return (
+    <>
+      <Tattile />
+      {schermo}
+    </>
+  );
 }

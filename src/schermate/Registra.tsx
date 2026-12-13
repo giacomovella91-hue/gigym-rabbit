@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { registraSessione } from '../dati/registra';
 import {
   nuovoId,
   ultimiValoriEsercizio,
@@ -8,7 +9,7 @@ import {
 import { NOMI_TIPO, TIPI, type Dati, type Esercizio, type Sessione, type Tipo } from '../dati/tipi';
 import { Indietro } from '../ui/icone';
 import { aggiungiGiorni } from '../util/giorni';
-import { leggiNumero, numeroTesto } from '../util/testi';
+import { leggiNumero, numeroTesto, puntiTesto } from '../util/testi';
 import './registra.css';
 
 interface Props {
@@ -76,6 +77,17 @@ export function Registra({ dati, oggi, onAnnulla, onSalva }: Props) {
   function modificaEsercizio(chiave: string, campo: 'serie' | 'ripetizioni' | 'kg', valore: string) {
     setEsercizi((r) => r.map((e) => (e.chiave === chiave ? { ...e, [campo]: valore } : e)));
   }
+
+  // Anteprima: quanto vale questo allenamento, prima di salvarlo.
+  const dataValida = data >= dati.dataInizio && data <= oggi;
+  const prova = dataValida
+    ? registraSessione(dati, { id: 'anteprima', data, tipo, durataMin: durata, fatica, creataIl: '' }, oggi)
+    : null;
+  const anteprima = !prova
+    ? 'Scegli un giorno tra l\'inizio e oggi.'
+    : prova.effetto.delta === 0
+      ? 'Vale 0 punti: in quel giorno ne hai già registrate 2, ne contano al massimo 2.'
+      : `Vale ${puntiTesto(prova.effetto.delta)} punti${prova.statiSbloccati.length > 0 ? ' e sblocca un nuovo stato' : ''}.`;
 
   const nomiInLista = new Set(esercizi.map((e) => e.nome.toLocaleLowerCase('it')));
   const catalogo = dati.catalogoEsercizi.filter((n) => !nomiInLista.has(n.toLocaleLowerCase('it')));
@@ -310,6 +322,10 @@ export function Registra({ dati, oggi, onAnnulla, onSalva }: Props) {
           <span className="etichetta">Note (facoltative)</span>
           <textarea className="campo" value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
+
+        <p className="registra__anteprima" aria-live="polite">
+          {anteprima}
+        </p>
 
         {errore && (
           <p className="registra__errore" role="alert">

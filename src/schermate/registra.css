@@ -81,3 +81,10 @@
 .registra__errore {
   color: var(--oro-chiaro);
 }
+
+.registra__anteprima {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--oro);
+  text-align: center;
+}

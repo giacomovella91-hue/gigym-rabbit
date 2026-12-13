@@ -37,3 +37,12 @@
 .home__piede {
   margin-top: auto;
 }
+
+.home__confronto {
+  gap: 4px;
+  padding: 12px 14px;
+}
+
+.home__confronto .testo-2 {
+  font-size: 14px;
+}

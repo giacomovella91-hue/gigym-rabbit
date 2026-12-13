@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { formaIntera } from '../util/testi';
 import { stato } from './stati';
 import './coniglio.css';
@@ -8,13 +9,19 @@ interface Props {
   lato?: 128 | 192 | 256;
   sagoma?: boolean;
   animazione?: 'attesa' | 'nessuna';
+  /** Classe in più, es. un'animazione una tantum (anim-salto). */
+  className?: string;
 }
 
-export function Coniglio({ livello, lato = 192, sagoma = false, animazione = 'attesa' }: Props) {
+export function Coniglio({ livello, lato = 192, sagoma = false, animazione = 'attesa', className }: Props) {
   const s = stato(livello);
+  const classi = ['coniglio'];
+  if (sagoma) classi.push('coniglio--sagoma');
+  if (animazione === 'attesa' && !className) classi.push('coniglio--attesa');
+  if (className) classi.push(className);
   return (
     <img
-      className={`coniglio${animazione === 'attesa' ? ' coniglio--attesa' : ''}`}
+      className={classi.join(' ')}
       src={sagoma ? s.sagoma : s.sprite}
       width={lato}
       height={lato}
@@ -24,7 +31,18 @@ export function Coniglio({ livello, lato = 192, sagoma = false, animazione = 'at
   );
 }
 
-export function PannelloConiglio({ livello, forma }: { livello: number; forma: number }) {
+interface PropsPannello {
+  livello: number;
+  forma: number;
+  /** Al posto del coniglio normale (es. sagoma o coniglio che salta). */
+  coniglio?: ReactNode;
+  /** Sovrapposizioni: pioggia, flash. */
+  children?: ReactNode;
+  /** Classe in più sul numero della forma (es. anim-scatto). */
+  classeForma?: string;
+}
+
+export function PannelloConiglio({ livello, forma, coniglio, children, classeForma }: PropsPannello) {
   return (
     <section className="pannello-coniglio" aria-label="Il tuo coniglio">
       <span className="angolo angolo--as" />
@@ -36,10 +54,11 @@ export function PannelloConiglio({ livello, forma }: { livello: number; forma: n
           LIV <span className="numero">{livello}</span> / 20
         </span>
         <span className="etichetta">
-          FORMA <span className="numero">{formaIntera(forma)}</span>
+          FORMA <span className={`numero${classeForma ? ` ${classeForma}` : ''}`} style={{ display: 'inline-block' }}>{formaIntera(forma)}</span>
         </span>
       </div>
-      <Coniglio livello={livello} />
+      {coniglio ?? <Coniglio livello={livello} />}
+      {children}
     </section>
   );
 }

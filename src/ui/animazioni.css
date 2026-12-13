@@ -1,0 +1,112 @@
+/* Animazioni a scatti, in stile pixel. Con "Riduci movimento" restano solo dissolvenze. */
+
+/* Salto del coniglio dopo il salvataggio */
+.anim-salto {
+  animation: anim-salto 720ms steps(1, end) 1;
+}
+@keyframes anim-salto {
+  0% { transform: translateY(0); }
+  12% { transform: translateY(-9px); }
+  25% { transform: translateY(-18px); }
+  37% { transform: translateY(-24px); }
+  50% { transform: translateY(-18px); }
+  62% { transform: translateY(-9px); }
+  75% { transform: translateY(0); }
+  87% { transform: translateY(-6px); }
+  100% { transform: translateY(0); }
+}
+
+/* Pioggia di quadratini oro e argento */
+.pioggia {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.pioggia__q {
+  position: absolute;
+  top: -8px;
+  width: 6px;
+  height: 6px;
+  animation: pioggia-cade 1500ms steps(10, end) both;
+}
+@keyframes pioggia-cade {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(300px); opacity: 0; }
+}
+
+/* Sagoma che lampeggia prima della scoperta */
+.anim-lampeggio {
+  animation: anim-lampeggio 900ms steps(1, end) 1;
+}
+@keyframes anim-lampeggio {
+  0%, 33%, 66% { opacity: 1; }
+  16%, 50%, 83% { opacity: 0.15; }
+}
+
+/* Flash bianco */
+.flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: flash 260ms steps(3, end) both;
+}
+@keyframes flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* Comparsa di un elemento: sale di 8 px e si accende, a scatti */
+.anim-comparsa {
+  animation: anim-comparsa 360ms steps(4, end) both;
+}
+@keyframes anim-comparsa {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Piccolo scatto, per un numero o una casella che cambia */
+.anim-scatto {
+  animation: anim-scatto 300ms steps(3, end) 1;
+}
+@keyframes anim-scatto {
+  0% { transform: scale(1); }
+  33% { transform: scale(1.25); }
+  66% { transform: scale(0.95); }
+  100% { transform: scale(1); }
+}
+
+/* Spazio tenuto ma non ancora mostrato */
+.nascosto {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-salto,
+  .anim-lampeggio,
+  .anim-scatto {
+    animation: none;
+  }
+  .pioggia {
+    display: none;
+  }
+  .flash {
+    animation: dissolvenza-fuori 300ms linear both;
+  }
+  .anim-comparsa {
+    animation: dissolvenza-dentro 300ms linear both;
+  }
+}
+@keyframes dissolvenza-dentro {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dissolvenza-fuori {
+  from { opacity: 0.6; }
+  to { opacity: 0; }
+}

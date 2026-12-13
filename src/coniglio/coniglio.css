@@ -67,3 +67,9 @@
 .angolo--ad { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
 .angolo--bs { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
 .angolo--bd { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
+
+/* Sagoma: contorno argento leggero, a pixel pieni, per leggerla sul fondo scuro */
+.coniglio--sagoma {
+  filter: drop-shadow(3px 0 0 rgba(201, 206, 214, 0.28)) drop-shadow(-3px 0 0 rgba(201, 206, 214, 0.28))
+    drop-shadow(0 3px 0 rgba(201, 206, 214, 0.28)) drop-shadow(0 -3px 0 rgba(201, 206, 214, 0.28));
+}
