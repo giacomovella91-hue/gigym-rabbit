@@ -1,0 +1,189 @@
+/* Barra a 20 segmenti */
+.barra-stati {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.barra-stati__segmenti {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+}
+
+.barra-stati__segmento {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bordo);
+}
+
+.barra-stati__segmento--pieno {
+  background: var(--oro);
+}
+
+.barra-stati__segmento--attuale {
+  background: var(--oro-chiaro);
+}
+
+.barra-stati__testo {
+  display: flex;
+  justify-content: space-between;
+}
+
+.barra-stati__testo .numero {
+  color: var(--testo);
+}
+
+/* Settimana */
+.settimana {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settimana__testa {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.settimana__conteggio {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--testo);
+}
+
+.settimana__conteggio--fatto {
+  color: var(--oro);
+}
+
+.settimana__giorni {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.settimana__giorno {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.settimana__lettera {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--testo-2);
+}
+
+.settimana__casella {
+  width: 100%;
+  max-width: 36px;
+  aspect-ratio: 1;
+  border: 1px solid var(--bordo);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #000;
+}
+
+.settimana__casella--fatto {
+  background: var(--oro);
+  border-color: var(--oro);
+}
+
+.settimana__casella--oggi {
+  border-color: var(--argento);
+}
+
+.settimana__casella--futuro {
+  border-style: dashed;
+}
+
+/* Pulsanti di scelta (tipo, data, fatica) */
+.scelte {
+  display: grid;
+  gap: 8px;
+}
+
+.scelta {
+  min-height: var(--tocco-min);
+  padding: 0 8px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--testo-2);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.scelta[aria-pressed='true'],
+.scelta[aria-checked='true'] {
+  border-color: var(--oro);
+  color: var(--testo);
+  background: #17150f;
+}
+
+.scelta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Campi */
+.campo {
+  width: 100%;
+  min-height: var(--tocco-min);
+  padding: 10px 12px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+  background: var(--sfondo);
+  color: var(--testo);
+  font: inherit;
+  font-size: 16px; /* sotto i 16 px iOS ingrandisce la pagina al tocco */
+}
+
+.campo:focus {
+  outline: none;
+  border-color: var(--oro);
+}
+
+.campo--numero {
+  font-family: var(--font-mono);
+  text-align: center;
+}
+
+textarea.campo {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.passi {
+  display: grid;
+  grid-template-columns: 56px 1fr 56px;
+  align-items: center;
+  gap: 8px;
+}
+
+.passi__valore {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 22px;
+}
+
+.passi__valore small {
+  font-size: 13px;
+  color: var(--testo-2);
+  margin-left: 4px;
+}
+
+.passi__segno {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  color: var(--testo);
+}

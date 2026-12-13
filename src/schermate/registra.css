@@ -1,0 +1,83 @@
+.registra__sezione {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.registra__tipi {
+  grid-template-columns: 1fr 1fr;
+}
+
+.registra__date {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.registra__fatica {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.registra__fatica .scelta {
+  font-family: var(--font-mono);
+}
+
+.registra__legenda {
+  display: flex;
+  justify-content: space-between;
+}
+
+.esercizio {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--bordo);
+  border-radius: 12px;
+}
+
+.esercizio__testa {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.esercizio__nome {
+  font-weight: 500;
+}
+
+.esercizio__campi {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.esercizio__campi label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.catalogo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.catalogo .scelta {
+  padding: 0 14px;
+}
+
+.registra__nuovo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.registra__nuovo .pulsante-secondario {
+  width: auto;
+  min-height: var(--tocco-min);
+}
+
+.registra__errore {
+  color: var(--oro-chiaro);
+}

@@ -1,3 +1,4 @@
+import { formaIntera } from '../util/testi';
 import { stato } from './stati';
 import './coniglio.css';
 
@@ -35,7 +36,7 @@ export function PannelloConiglio({ livello, forma }: { livello: number; forma: n
           LIV <span className="numero">{livello}</span> / 20
         </span>
         <span className="etichetta">
-          FORMA <span className="numero">{Math.floor(forma)}</span>
+          FORMA <span className="numero">{formaIntera(forma)}</span>
         </span>
       </div>
       <Coniglio livello={livello} />

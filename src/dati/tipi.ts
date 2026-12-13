@@ -50,3 +50,10 @@ export function datiIniziali(oggi: string, obiettivo: number = OBIETTIVO_PREDEFI
     scoperte: [],
   };
 }
+
+export const NOMI_TIPO: Record<Tipo, string> = {
+  pesi: 'Pesi',
+  corsa: 'Corsa',
+  yoga: 'Yoga/Pilates',
+  corsi: 'Corsi',
+};

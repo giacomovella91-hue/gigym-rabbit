@@ -14,7 +14,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // il ricaricamento lo decide l'app (src/pwa.ts)
       injectRegister: false, // la registrazione è in src/pwa.ts
       includeManifestIcons: false, // le icone sono già in globPatterns
       manifest: {

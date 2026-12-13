@@ -6,17 +6,29 @@ export function inModalitaApp(): boolean {
   return nav.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
 }
 
-/**
- * Registra il service worker. Con registerType 'autoUpdate' la nuova versione
- * si installa da sola e la pagina si ricarica. Quando l'app torna in primo
- * piano si controlla se c'è un aggiornamento.
- */
+interface Callback {
+  onProntaOffline: () => void;
+  /** C'è una versione nuova già attiva: ricaricare quando non disturba. */
+  onAggiornamento: () => void;
+}
+
 let avviata = false;
 
-export function avviaPwa(onProntaOffline: () => void): void {
+/**
+ * Registra il service worker. La nuova versione si attiva da sola appena
+ * scaricata (skipWaiting in vite.config.ts), ma la pagina non si ricarica qui:
+ * lo decide l'app, così non succede mentre si sta compilando un allenamento.
+ * Quando l'app torna in primo piano si controlla se c'è un aggiornamento.
+ */
+export function avviaPwa({ onProntaOffline, onAggiornamento }: Callback): void {
   if (avviata || !('serviceWorker' in navigator)) return;
   avviata = true;
-  if (navigator.serviceWorker.controller) onProntaOffline();
+  const aveva = !!navigator.serviceWorker.controller;
+  if (aveva) onProntaOffline();
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // al primo avvio il controller arriva senza che ci sia una versione vecchia
+    if (aveva) onAggiornamento();
+  });
   registerSW({
     immediate: true,
     onOfflineReady: onProntaOffline,
