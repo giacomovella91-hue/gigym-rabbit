@@ -43,6 +43,8 @@ body {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
+  /* niente zoom con il doppio tocco (es. premendo + più volte) */
+  touch-action: manipulation;
 }
 
 #root {
