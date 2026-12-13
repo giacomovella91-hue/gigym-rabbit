@@ -85,3 +85,11 @@
   padding: 12px 14px;
   color: var(--testo-2);
 }
+
+.home__record {
+  grid-column: 1 / -1;
+  padding-top: 8px;
+  border-top: 1px solid var(--bordo);
+  font-size: 13px;
+  color: var(--oro-chiaro);
+}

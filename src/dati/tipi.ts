@@ -6,7 +6,7 @@ export interface Esercizio {
   nome: string;
   serie: number;
   ripetizioni: number;
-  kg?: number; // non più usati nell'app: restano solo se c'erano già
+  kg?: number; // facoltativi: carico usato
 }
 
 export interface Sessione {

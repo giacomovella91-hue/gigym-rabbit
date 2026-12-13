@@ -103,3 +103,112 @@
   padding: 12px 14px;
   border-color: var(--argento);
 }
+
+/* Settimana contro la scorsa */
+.confronto {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.confronto th,
+.confronto td {
+  padding: 8px 0;
+  text-align: right;
+  font-weight: 400;
+}
+
+.confronto tbody tr + tr > * {
+  border-top: 1px solid var(--bordo);
+}
+
+.confronto thead th {
+  padding-top: 0;
+  color: var(--testo-3);
+}
+
+.confronto tbody th {
+  text-align: left;
+}
+
+.confronto td {
+  width: 30%;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  color: var(--testo-2);
+  white-space: nowrap;
+}
+
+.confronto td.confronto__meglio {
+  color: var(--oro);
+}
+
+/* Esercizi */
+.esercizi {
+  display: flex;
+  flex-direction: column;
+}
+
+.esercizi__voce + .esercizi__voce {
+  border-top: 1px solid var(--bordo);
+}
+
+.esercizi__voce summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  min-height: 56px;
+  padding: 10px 0;
+  align-content: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.esercizi__voce summary::-webkit-details-marker {
+  display: none;
+}
+
+.esercizi__nome {
+  font-weight: 500;
+}
+
+.esercizi__ultima {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.esercizi__andamento,
+.esercizi__record {
+  font-size: 13px;
+  color: var(--testo-2);
+}
+
+.esercizi__record {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.esercizi__su {
+  color: var(--oro);
+}
+
+.esercizi__storia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  list-style: none;
+  border-radius: 12px;
+  background: #141418;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--testo-2);
+}
+
+.esercizi__storia li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}

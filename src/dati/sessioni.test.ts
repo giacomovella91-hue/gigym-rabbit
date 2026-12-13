@@ -48,7 +48,7 @@ describe('esercizi', () => {
   ];
 
   it('ricompila con i valori dell\'ultima volta, senza badare alle maiuscole', () => {
-    expect(ultimiValoriEsercizio(elenco, 'Squat')).toEqual({ nome: 'Squat', serie: 4, ripetizioni: 8 });
+    expect(ultimiValoriEsercizio(elenco, 'Squat')).toEqual({ nome: 'Squat', serie: 4, ripetizioni: 8, kg: 35 });
     expect(ultimiValoriEsercizio(elenco, 'Plank')).toEqual({ nome: 'Plank', serie: 3, ripetizioni: 1 });
   });
 

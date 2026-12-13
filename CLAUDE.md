@@ -48,7 +48,7 @@ Comportamento atteso con obiettivo 3: chi fa 3 sessioni a settimana arriva allo 
 
 ```ts
 type Tipo = 'pesi' | 'corsa' | 'yoga' | 'corsi';
-interface Esercizio { nome: string; serie: number; ripetizioni: number; kg?: number }  // kg non più mostrati, si conservano se c'erano
+interface Esercizio { nome: string; serie: number; ripetizioni: number; kg?: number }  // kg facoltativi
 interface Sessione {
   id: string; data: string;            // 'YYYY-MM-DD', giorno locale dell'utente
   tipo: Tipo; durataMin: number; fatica: number;   // fatica 1..10
@@ -98,19 +98,21 @@ Navigazione: una barra fissa in basso, sempre visibile, con Home, Storico, Stati
    - Data: oggi per default, modificabile per registrare il giorno prima.
    - Durata a passi di 5 minuti.
    - Fatica da 1 a 10.
-   - Per i pesi: lista di esercizi. Lei li aggiunge e li sceglie dal suo catalogo, e serie e ripetizioni sono già compilate con i valori dell'ultima volta. Niente kg.
+   - Per i pesi: lista di esercizi. Lei li aggiunge e li sceglie dal suo catalogo, e serie, ripetizioni e kg (facoltativi) sono già compilati con i valori dell'ultima volta.
    - Per la corsa: km, facoltativi.
    - Pulsante "Salva e nutri il coniglio".
 3. **Dopo il salvataggio**, nella Home (nessuna schermata a parte)
    - Usa `effettoSessione`.
    - Il pannello si chiude e il coniglio festeggia nella Home: salto, forma che sale da prima a dopo, barra che si riempie.
    - Se è stato sbloccato un nuovo stato, l'animazione di scoperta e "Nuovo stato · 13/20" accanto al nome.
-   - Un riquadro con i punti ("+6,6"), tipo e giorno, e i pulsanti Modifica e Annulla (Annulla elimina subito l'allenamento appena salvato).
+   - Un riquadro con i punti ("+6,6"), tipo e giorno, e i pulsanti Modifica e Annulla (Annulla elimina subito l'allenamento appena salvato). Se batte un record (passo, distanza, kg di un esercizio), una riga in più; la prima volta non è un record.
    - **Storico:** tutti gli allenamenti per settimana; toccandone uno si modifica o si elimina (con conferma).
-4. **Statistiche**
-   - Curva di forma delle ultime 12 settimane, presa dallo storico.
+4. **Statistiche**, dall'alto
+   - Questa settimana contro la scorsa: km, passo medio, tempo di corsa, volte e tempo in palestra; in oro dove va meglio.
+   - Corsa: km a settimana nelle ultime 8, con il passo medio sotto ogni colonna; record di passo e di distanza.
+   - Esercizi: ultima volta (serie × ripetizioni · kg), quante volte, kg guadagnati dalla prima, record; toccandone uno si apre la sua storia.
    - Allenamenti contro obiettivo nelle ultime 8 settimane, corsa e palestra affiancate.
-   - Record della corsa: passo migliore e distanza più lunga, se ci sono i km.
+   - Curva di forma delle ultime 12 settimane, presa dallo storico.
 5. **Album:** 20 caselle. Gli stati scoperti mostrano sprite, nome e data della scoperta; gli altri solo la sagoma e "???".
 6. **Impostazioni**
    - Obiettivo settimanale: corsa e palestra, da 0 a 7 ciascuno, totale almeno 1.

@@ -38,6 +38,7 @@ export function ultimiValoriEsercizio(sessioni: readonly Sessione[], nome: strin
     serie: e?.serie ?? SERIE_PREDEFINITE,
     ripetizioni: e?.ripetizioni ?? RIPETIZIONI_PREDEFINITE,
   };
+  if (e?.kg !== undefined) r.kg = e.kg;
   return r;
 }
 

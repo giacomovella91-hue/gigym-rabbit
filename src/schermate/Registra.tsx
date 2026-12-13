@@ -45,8 +45,8 @@ interface RigaEsercizio {
   nome: string;
   serie: string;
   ripetizioni: string;
-  /** kg salvati in passato: non si mostrano più, ma non si perdono. */
-  kg?: number;
+  /** Facoltativi: vuoto se a corpo libero. */
+  kg: string;
 }
 
 const riga = (e: Esercizio): RigaEsercizio => ({
@@ -54,7 +54,7 @@ const riga = (e: Esercizio): RigaEsercizio => ({
   nome: e.nome,
   serie: String(e.serie),
   ripetizioni: String(e.ripetizioni),
-  kg: e.kg,
+  kg: e.kg === undefined ? '' : numeroTesto(e.kg),
 });
 
 const DURATA_MIN = 5;
@@ -148,7 +148,7 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
     setNuovoNome('');
   }
 
-  function modificaEsercizio(chiave: string, campo: 'serie' | 'ripetizioni', valore: string) {
+  function modificaEsercizio(chiave: string, campo: 'serie' | 'ripetizioni' | 'kg', valore: string) {
     setEsercizi((r) => r.map((e) => (e.chiave === chiave ? { ...e, [campo]: valore } : e)));
   }
 
@@ -176,8 +176,10 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
         const ripetizioni = leggiNumero(r.ripetizioni);
         if (!serie || !Number.isInteger(serie) || !ripetizioni || !Number.isInteger(ripetizioni))
           return `Controlla serie e ripetizioni di ${r.nome}.`;
+        const kg = leggiNumero(r.kg);
+        if (Number.isNaN(kg)) return `Controlla i kg di ${r.nome}.`;
         const e: Esercizio = { nome: r.nome, serie, ripetizioni };
-        if (r.kg !== undefined) e.kg = r.kg;
+        if (kg !== undefined && kg > 0) e.kg = kg;
         lista.push(e);
       }
       s.esercizi = lista;
@@ -386,6 +388,11 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
                   <span className="etichetta">Ripetizioni</span>
                   <input className="campo campo--numero" inputMode="numeric" value={r.ripetizioni}
                     onChange={(e) => modificaEsercizio(r.chiave, 'ripetizioni', e.target.value)} />
+                </label>
+                <label>
+                  <span className="etichetta">Kg</span>
+                  <input className="campo campo--numero" inputMode="decimal" value={r.kg} placeholder="—"
+                    onChange={(e) => modificaEsercizio(r.chiave, 'kg', e.target.value)} />
                 </label>
               </div>
             </div>

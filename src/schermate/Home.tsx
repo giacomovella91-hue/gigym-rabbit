@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Coniglio, PannelloConiglio } from '../coniglio/Coniglio';
 import { stato as statoConiglio } from '../coniglio/stati';
+import { nuoviRecord, type NuovoRecord } from '../dati/progressi';
 import type { EsitoRegistrazione } from '../dati/registra';
+import { passoTesto } from '../dati/statistiche';
 import { settimanaCorrente } from '../dati/sessioni';
 import { NOMI_TIPO, type Dati, type Sessione } from '../dati/tipi';
 import { confronta, leggiVista, salvaVista } from '../dati/vista';
@@ -13,7 +15,7 @@ import { Settimana } from '../ui/Settimana';
 import { tocco } from '../ui/tattile';
 import { dataBreve, dataLunga, daGiornoLocale } from '../util/data';
 import { aggiungiGiorni } from '../util/giorni';
-import { puntiTesto } from '../util/testi';
+import { numeroTesto, puntiTesto } from '../util/testi';
 import './home.css';
 
 interface Props {
@@ -29,6 +31,13 @@ interface Props {
   onModifica: (s: Sessione) => void;
   onAnnulla: (s: Sessione) => void;
 }
+
+const recordTesto = (r: NuovoRecord) =>
+  r.tipo === 'passo'
+    ? `Record di passo · ${passoTesto(r.valore)}`
+    : r.tipo === 'distanza'
+      ? `Corsa più lunga · ${numeroTesto(r.valore)}\u00a0km`
+      : `Record ${r.nome} · ${numeroTesto(r.valore)}\u00a0kg`;
 
 // salto → conta → (sagoma → flash →) rivela → fine
 type Fase = 'salto' | 'conta' | 'sagoma' | 'flash' | 'rivela' | 'fine';
@@ -91,6 +100,8 @@ export function Home({ dati, oggi, forma, festa, avviso, onRegistra, onStatistic
     else if (fase === 'salto') coniglio = <Coniglio livello={effetto.livelloPrima} className="anim-salto" />;
     else if (fase === 'rivela') coniglio = <Coniglio livello={effetto.livelloDopo} className="anim-comparsa" />;
   }
+
+  const record = festa ? nuoviRecord(festa.dati.sessioni.filter((x) => x.id !== festa.sessione.id), festa.sessione) : [];
 
   const giorno = festa
     ? festa.sessione.data === oggi
@@ -165,6 +176,11 @@ export function Home({ dati, oggi, forma, festa, avviso, onRegistra, onStatistic
             <button type="button" className="pulsante-secondario home__azione" onClick={() => onAnnulla(festa.sessione)}>
               Annulla
             </button>
+            {record.map((r) => (
+              <span key={recordTesto(r)} className="home__record">
+                {recordTesto(r)}
+              </span>
+            ))}
           </section>
         )}
         {!festa && avviso && (

@@ -11,6 +11,14 @@
   fill: var(--testo-2);
 }
 
+.grafico .grafico__valore {
+  fill: var(--testo);
+}
+
+.grafico .grafico__passo {
+  fill: var(--oro);
+}
+
 .grafico__griglia {
   stroke: var(--bordo);
   stroke-width: 1;

@@ -1,4 +1,5 @@
-import type { Settimana } from '../dati/statistiche';
+import type { CorsaSettimana } from '../dati/progressi';
+import { passoTesto, type Settimana } from '../dati/statistiche';
 import type { GiornoStorico } from '../modello/forma';
 import { daGiornoLocale } from '../util/data';
 import './grafici.css';
@@ -114,3 +115,49 @@ export function GraficoSettimane({ settimane }: { settimane: Settimana[] }) {
     </svg>
   );
 }
+
+/** Km di corsa per settimana, con il passo medio sotto ogni colonna. */
+export function GraficoKm({ settimane }: { settimane: CorsaSettimana[] }) {
+  const HK = 170;
+  const max = Math.max(5, ...settimane.map((s) => s.km));
+  const largo = L / settimane.length;
+  const base = HK - 30;
+  const alto = base - 16;
+  const y = (v: number) => base - (v / max) * alto;
+  const w = Math.min(22, largo - 10);
+  return (
+    <svg className="grafico" viewBox={`0 0 ${L} ${HK}`} role="img" aria-label="Km di corsa e passo medio per settimana">
+      <line className="grafico__griglia" x1={0} x2={L} y1={base} y2={base} />
+      {settimane.map((s, i) => {
+        const cx = i * largo + largo / 2;
+        return (
+          <g key={s.lunedi}>
+            {s.km > 0 && (
+              <>
+                <rect
+                  className="grafico__colonna"
+                  x={cx - w / 2}
+                  y={y(s.km)}
+                  width={w}
+                  height={base - y(s.km)}
+                  style={{ animationDelay: `${i * 70}ms` }}
+                />
+                <text x={cx} y={y(s.km) - 4} textAnchor="middle" className="grafico__valore">
+                  {formatoKm(s.km)}
+                </text>
+              </>
+            )}
+            <text x={cx} y={base + 13} textAnchor="middle" className="grafico__passo">
+              {s.passo === null ? '–' : passoTesto(s.passo).replace(' /km', '')}
+            </text>
+            <text x={cx} y={HK - 2} textAnchor="middle">
+              {i === settimane.length - 1 ? 'ora' : dataCorta(s.lunedi).replace(' ', ' ')}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+const formatoKm = (km: number) => new Intl.NumberFormat('it-IT', { maximumFractionDigits: 1 }).format(km);
