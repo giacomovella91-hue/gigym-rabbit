@@ -1,0 +1,202 @@
+[
+ {
+  "livello": 1,
+  "chiave": "letargo",
+  "nome": "Letargo",
+  "descrizione": "Sotto la coperta. Da settimane fermo.",
+  "formaDa": 0,
+  "formaA": 4,
+  "file": "stato-01-letargo.svg",
+  "sagoma": "sagoma-01.svg"
+ },
+ {
+  "livello": 2,
+  "chiave": "assonnato",
+  "nome": "Assonnato",
+  "descrizione": "Berretto da notte: si sta spegnendo.",
+  "formaDa": 5,
+  "formaA": 9,
+  "file": "stato-02-assonnato.svg",
+  "sagoma": "sagoma-02.svg"
+ },
+ {
+  "livello": 3,
+  "chiave": "cuscino",
+  "nome": "Cuscino",
+  "descrizione": "Abbracciato al cuscino, ancora a letto.",
+  "formaDa": 10,
+  "formaA": 14,
+  "file": "stato-03-cuscino.svg",
+  "sagoma": "sagoma-03.svg"
+ },
+ {
+  "livello": 4,
+  "chiave": "pigro",
+  "nome": "Pigro",
+  "descrizione": "Sdraiato a pancia in giù, mezzo sveglio.",
+  "formaDa": 15,
+  "formaA": 19,
+  "file": "stato-04-pigro.svg",
+  "sagoma": "sagoma-04.svg"
+ },
+ {
+  "livello": 5,
+  "chiave": "spuntino",
+  "nome": "Spuntino",
+  "descrizione": "Sgranocchia una carota, senza fretta.",
+  "formaDa": 20,
+  "formaA": 24,
+  "file": "stato-05-spuntino.svg",
+  "sagoma": "sagoma-05.svg"
+ },
+ {
+  "livello": 6,
+  "chiave": "risveglio",
+  "nome": "Risveglio",
+  "descrizione": "Si stiracchia e sbadiglia: si riparte.",
+  "formaDa": 25,
+  "formaA": 29,
+  "file": "stato-06-risveglio.svg",
+  "sagoma": "sagoma-06.svg"
+ },
+ {
+  "livello": 7,
+  "chiave": "te-caldo",
+  "nome": "Tè caldo",
+  "descrizione": "Tazza fumante, occhi ancora pesanti.",
+  "formaDa": 30,
+  "formaA": 34,
+  "file": "stato-07-te-caldo.svg",
+  "sagoma": "sagoma-07.svg"
+ },
+ {
+  "livello": 8,
+  "chiave": "borraccia",
+  "nome": "Borraccia",
+  "descrizione": "In piedi con la borraccia. In equilibrio.",
+  "formaDa": 35,
+  "formaA": 39,
+  "file": "stato-08-borraccia.svg",
+  "sagoma": "sagoma-08.svg"
+ },
+ {
+  "livello": 9,
+  "chiave": "allungamento",
+  "nome": "Allungamento",
+  "descrizione": "Stretching laterale: si scalda.",
+  "formaDa": 40,
+  "formaA": 44,
+  "file": "stato-09-allungamento.svg",
+  "sagoma": "sagoma-09.svg"
+ },
+ {
+  "livello": 10,
+  "chiave": "borsa",
+  "nome": "Borsa pronta",
+  "descrizione": "Borsa in mano: si va in palestra.",
+  "formaDa": 45,
+  "formaA": 49,
+  "file": "stato-10-borsa.svg",
+  "sagoma": "sagoma-10.svg"
+ },
+ {
+  "livello": 11,
+  "chiave": "corda",
+  "nome": "Corda",
+  "descrizione": "Salta la corda: obiettivo rispettato.",
+  "formaDa": 50,
+  "formaA": 54,
+  "file": "stato-11-corda.svg",
+  "sagoma": "sagoma-11.svg"
+ },
+ {
+  "livello": 12,
+  "chiave": "manubri",
+  "nome": "Manubri",
+  "descrizione": "Alzate laterali, braccia a T.",
+  "formaDa": 55,
+  "formaA": 59,
+  "file": "stato-12-manubri.svg",
+  "sagoma": "sagoma-12.svg"
+ },
+ {
+  "livello": 13,
+  "chiave": "albero",
+  "nome": "Albero",
+  "descrizione": "Posizione dell’albero, in equilibrio.",
+  "formaDa": 60,
+  "formaA": 64,
+  "file": "stato-13-albero.svg",
+  "sagoma": "sagoma-13.svg"
+ },
+ {
+  "livello": 14,
+  "chiave": "bilanciere",
+  "nome": "Bilanciere",
+  "descrizione": "Bilanciere in alto: costante da settimane.",
+  "formaDa": 65,
+  "formaA": 69,
+  "file": "stato-14-bilanciere.svg",
+  "sagoma": "sagoma-14.svg"
+ },
+ {
+  "livello": 15,
+  "chiave": "squat",
+  "nome": "Squat",
+  "descrizione": "Squat profondo con la fascia.",
+  "formaDa": 70,
+  "formaA": 74,
+  "file": "stato-15-squat.svg",
+  "sagoma": "sagoma-15.svg"
+ },
+ {
+  "livello": 16,
+  "chiave": "bicipite",
+  "nome": "Bicipite",
+  "descrizione": "Doppio bicipite: obiettivo pieno.",
+  "formaDa": 75,
+  "formaA": 79,
+  "file": "stato-16-bicipite.svg",
+  "sagoma": "sagoma-16.svg"
+ },
+ {
+  "livello": 17,
+  "chiave": "corsa",
+  "nome": "Corsa",
+  "descrizione": "Pettorale e ginocchio alto.",
+  "formaDa": 80,
+  "formaA": 84,
+  "file": "stato-17-corsa.svg",
+  "sagoma": "sagoma-17.svg"
+ },
+ {
+  "livello": 18,
+  "chiave": "stella",
+  "nome": "Salto a stella",
+  "descrizione": "Sopra obiettivo, con varietà.",
+  "formaDa": 85,
+  "formaA": 89,
+  "file": "stato-18-stella.svg",
+  "sagoma": "sagoma-18.svg"
+ },
+ {
+  "livello": 19,
+  "chiave": "trofeo",
+  "nome": "Trofeo",
+  "descrizione": "Coppa sopra la testa.",
+  "formaDa": 90,
+  "formaA": 94,
+  "file": "stato-19-trofeo.svg",
+  "sagoma": "sagoma-19.svg"
+ },
+ {
+  "livello": 20,
+  "chiave": "leggenda",
+  "nome": "Leggenda",
+  "descrizione": "Sul podio con aura e medaglia.",
+  "formaDa": 95,
+  "formaA": 100,
+  "file": "stato-20-leggenda.svg",
+  "sagoma": "sagoma-20.svg"
+ }
+]

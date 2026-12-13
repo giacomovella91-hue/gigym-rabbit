@@ -1,0 +1,108 @@
+@import '@fontsource/space-grotesk/latin-400.css';
+@import '@fontsource/space-grotesk/latin-500.css';
+@import '@fontsource/space-grotesk/latin-700.css';
+@import '@fontsource/jetbrains-mono/latin-400.css';
+@import '@fontsource/jetbrains-mono/latin-500.css';
+
+:root {
+  --sfondo: #0a0a0b;
+  --superficie: #0f0f12;
+  --bordo: #232328;
+  --testo: #eceef2;
+  --testo-2: #a3a8b2;
+  --testo-3: #8b909a;
+  --oro: #e2b84a;
+  --oro-chiaro: #fbe7a1;
+  --argento: #c9ced6;
+
+  --font-testo: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --raggio-card: 16px;
+  --raggio-pannello: 20px;
+  --tocco-min: 44px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--sfondo);
+  color: var(--testo);
+  font-family: var(--font-testo);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+#root {
+  min-height: 100dvh;
+  padding: max(env(safe-area-inset-top), 16px) max(env(safe-area-inset-right), 20px)
+    max(env(safe-area-inset-bottom), 16px) max(env(safe-area-inset-left), 20px);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Etichette: maiuscole, mono, 11 px, spaziatura 0.12em */
+.etichetta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--testo-2);
+}
+
+.numero {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.pulsante-principale {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: var(--raggio-card);
+  background: var(--oro);
+  color: #000;
+  font-weight: 700;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.pulsante-principale:active {
+  background: var(--oro-chiaro);
+}
+
+.pulsante-principale:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--oro);
+  outline-offset: 2px;
+}

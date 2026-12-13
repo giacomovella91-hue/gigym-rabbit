@@ -1,0 +1,69 @@
+.coniglio {
+  display: block;
+  image-rendering: pixelated;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Attesa: sale e scende di 2 px ogni 600 ms, a scatti */
+.coniglio--attesa {
+  animation: coniglio-attesa 1200ms steps(1, end) infinite;
+}
+
+@keyframes coniglio-attesa {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coniglio--attesa {
+    animation: none;
+  }
+}
+
+.pannello-coniglio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 16px 24px;
+  border: 1px solid var(--bordo);
+  border-radius: var(--raggio-pannello);
+  background-color: var(--superficie);
+  background-image:
+    linear-gradient(rgba(201, 206, 214, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 206, 214, 0.045) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: -1px -1px;
+}
+
+.pannello-coniglio__testa {
+  display: flex;
+  justify-content: space-between;
+  align-self: stretch;
+  margin-bottom: 8px;
+}
+
+.pannello-coniglio__testa .numero {
+  color: var(--testo);
+}
+
+/* Angoli oro */
+.angolo {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--oro);
+  border-style: solid;
+  border-width: 0;
+  pointer-events: none;
+}
+.angolo--as { top: 8px; left: 8px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
+.angolo--ad { top: 8px; right: 8px; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
+.angolo--bs { bottom: 8px; left: 8px; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
+.angolo--bd { bottom: 8px; right: 8px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
