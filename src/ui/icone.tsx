@@ -51,3 +51,26 @@ export const Grafico = () => (
     <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
   </Icona>
 );
+
+export const Casa = () => (
+  <Icona>
+    <path d="M3 11l9-7 9 7" />
+    <path d="M5 10v10h14V10" />
+    <path d="M10 20v-6h4v6" />
+  </Icona>
+);
+
+export const Griglia = () => (
+  <Icona>
+    <rect x="4" y="4" width="6.5" height="6.5" rx="1" />
+    <rect x="13.5" y="4" width="6.5" height="6.5" rx="1" />
+    <rect x="4" y="13.5" width="6.5" height="6.5" rx="1" />
+    <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1" />
+  </Icona>
+);
+
+export const Chiudi = () => (
+  <Icona>
+    <path d="M6 6l12 12M18 6L6 18" />
+  </Icona>
+);

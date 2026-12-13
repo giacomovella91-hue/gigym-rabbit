@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Coniglio } from '../coniglio/Coniglio';
 import { STATI } from '../coniglio/stati';
 import type { Scoperta } from '../dati/tipi';
-import { Indietro } from '../ui/icone';
 import { dataBreve } from '../util/data';
 import './album.css';
 import './impostazioni.css';
@@ -10,10 +9,9 @@ import './impostazioni.css';
 interface Props {
   scoperte: readonly Scoperta[];
   livelloAttuale: number;
-  onIndietro: () => void;
 }
 
-export function Album({ scoperte, livelloAttuale, onIndietro }: Props) {
+export function Album({ scoperte, livelloAttuale }: Props) {
   const [aperto, setAperto] = useState<number | null>(null);
   const chiudi = useRef<HTMLButtonElement>(null);
   const perLivello = new Map(scoperte.map((s) => [s.livello, s.data]));
@@ -35,9 +33,6 @@ export function Album({ scoperte, livelloAttuale, onIndietro }: Props) {
   return (
     <main className="schermata">
       <header className="testata-secondaria">
-        <button className="pulsante-icona" type="button" onClick={onIndietro} aria-label="Torna alle statistiche">
-          <Indietro />
-        </button>
         <h1>Album</h1>
         <span className="etichetta" style={{ marginLeft: 'auto' }}>
           {scoperte.length} / 20

@@ -116,7 +116,9 @@ button {
   gap: 20px;
   max-width: 480px;
   margin: 0 auto;
-  min-height: calc(100dvh - max(env(safe-area-inset-top), 16px) - max(env(safe-area-inset-bottom), 16px));
+  min-height: calc(
+    100dvh - max(env(safe-area-inset-top), 16px) - max(env(safe-area-inset-bottom), 16px) - var(--spazio-barra, 0px)
+  );
 }
 
 .card {

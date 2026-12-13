@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { eliminaSessione, modificaSessione } from './dati/modifica';
 import { registraSessione, type EsitoRegistrazione } from './dati/registra';
 import { datiIniziali, type Sessione } from './dati/tipi';
@@ -12,17 +12,19 @@ import { Installa } from './schermate/Installa';
 import { PrimoAvvio } from './schermate/PrimoAvvio';
 import { Registra } from './schermate/Registra';
 import { Statistiche } from './schermate/Statistiche';
+import { Navigazione, type Scheda } from './ui/Navigazione';
 import { Tattile, tocco } from './ui/tattile';
 import { formaIntera } from './util/testi';
 
 type Schermata =
   | { nome: 'home' }
   | { nome: 'impostazioni' }
-  | { nome: 'registra' }
   | { nome: 'dopo'; esito: EsitoRegistrazione }
   | { nome: 'statistiche'; esito: string | null }
-  | { nome: 'modifica'; sessione: Sessione }
   | { nome: 'album' };
+
+/** Il pannello di registrazione, sopra la schermata. */
+type Foglio = null | { modo: 'nuovo' } | { modo: 'modifica'; sessione: Sessione };
 
 // In Safari l'app non si usa: i dati finirebbero in uno spazio separato da quello
 // dell'app installata. In sviluppo sul computer la schermata di installazione si salta.
@@ -35,12 +37,15 @@ export function App() {
   const [prontaOffline, setProntaOffline] = useState(false);
   const [aggiornamento, setAggiornamento] = useState(false);
   const [schermata, setSchermata] = useState<Schermata>({ nome: 'home' });
+  const [foglio, setFoglio] = useState<Foglio>(null);
+  const chiudiFoglio = useCallback(() => setFoglio(null), []);
   // Giorno dell'ultima sessione salvata: la sua casella nella settimana fa uno scatto.
   const [ultimaSalvata, setUltimaSalvata] = useState<string | null>(null);
   const { stato, sostituisci } = useDati(consentita);
 
   const vai = (s: Schermata) => {
     if (s.nome !== 'home') setUltimaSalvata(null);
+    setFoglio(null);
     setSchermata(s);
   };
   const home = () => vai({ nome: 'home' });
@@ -58,8 +63,8 @@ export function App() {
   // Una versione nuova ricarica la pagina solo sulla Home: mai mentre si compila
   // un allenamento, si guarda il risultato o si conferma un import.
   useEffect(() => {
-    if (aggiornamento && schermata.nome === 'home') window.location.reload();
-  }, [aggiornamento, schermata.nome]);
+    if (aggiornamento && schermata.nome === 'home' && !foglio) window.location.reload();
+  }, [aggiornamento, schermata.nome, foglio]);
 
   if (!consentita) return <Installa />;
   if (stato.fase === 'caricamento') return null;
@@ -78,6 +83,7 @@ export function App() {
     const esito = registraSessione(dati, sessione, oggi);
     await sostituisci(esito.dati);
     setUltimaSalvata(sessione.data);
+    setFoglio(null);
     setSchermata({ nome: 'dopo', esito });
   }
 
@@ -95,83 +101,80 @@ export function App() {
     statistiche(`Eliminato · ${cambioForma(esito.formaPrima, esito.formaDopo)}`);
   }
 
-  let schermo;
   if (!salvati && schermata.nome !== 'impostazioni') {
-    schermo = (
-      <PrimoAvvio
-        onInizia={(obiettivo) => sostituisci(datiIniziali(oggi, obiettivo))}
-        onImporta={() => vai({ nome: 'impostazioni' })}
-      />
+    return (
+      <>
+        <Tattile />
+        <PrimoAvvio
+          onInizia={(obiettivo) => sostituisci(datiIniziali(oggi, obiettivo))}
+          onImporta={() => vai({ nome: 'impostazioni' })}
+        />
+      </>
     );
-  } else {
-    switch (schermata.nome) {
-      case 'impostazioni':
-        schermo = (
-          <Impostazioni
-            dati={dati}
-            oggi={oggi}
-            installata={installata}
-            prontaOffline={prontaOffline}
-            onIndietro={home}
-            onImporta={sostituisci}
-            onSalva={sostituisci}
-          />
-        );
-        break;
-      case 'registra':
-        schermo = <Registra dati={dati} oggi={oggi} onAnnulla={home} onSalva={salvaSessione} />;
-        break;
-      case 'modifica':
-        schermo = (
-          <Registra
-            key={schermata.sessione.id}
-            dati={dati}
-            oggi={oggi}
-            modifica={schermata.sessione}
-            onAnnulla={() => statistiche()}
-            onSalva={salvaModifica}
-            onElimina={elimina}
-          />
-        );
-        break;
-      case 'dopo':
-        schermo = <Dopo esito={schermata.esito} onTorna={home} />;
-        break;
-      case 'statistiche':
-        schermo = (
-          <Statistiche
-            dati={dati}
-            oggi={oggi}
-            forma={forma}
-            esito={schermata.esito}
-            onIndietro={home}
-            onModifica={(s) => vai({ nome: 'modifica', sessione: s })}
-            onAlbum={() => vai({ nome: 'album' })}
-          />
-        );
-        break;
-      case 'album':
-        schermo = <Album scoperte={dati.scoperte} livelloAttuale={forma.livello} onIndietro={() => statistiche()} />;
-        break;
-      default:
-        schermo = (
-          <Home
-            dati={dati}
-            oggi={oggi}
-            forma={forma}
-            appenaSalvata={ultimaSalvata}
-            onImpostazioni={() => vai({ nome: 'impostazioni' })}
-            onRegistra={() => vai({ nome: 'registra' })}
-            onStatistiche={() => statistiche()}
-          />
-        );
-    }
   }
 
+  let schermo;
+  switch (schermata.nome) {
+    case 'impostazioni':
+      schermo = (
+        <Impostazioni
+          dati={dati}
+          oggi={oggi}
+          installata={installata}
+          prontaOffline={prontaOffline}
+          onImporta={sostituisci}
+          onSalva={sostituisci}
+        />
+      );
+      break;
+    case 'dopo':
+      schermo = <Dopo esito={schermata.esito} onTorna={home} />;
+      break;
+    case 'statistiche':
+      schermo = (
+        <Statistiche
+          dati={dati}
+          oggi={oggi}
+          forma={forma}
+          esito={schermata.esito}
+          onModifica={(s) => setFoglio({ modo: 'modifica', sessione: s })}
+        />
+      );
+      break;
+    case 'album':
+      schermo = <Album scoperte={dati.scoperte} livelloAttuale={forma.livello} />;
+      break;
+    default:
+      schermo = (
+        <Home
+          dati={dati}
+          oggi={oggi}
+          forma={forma}
+          appenaSalvata={ultimaSalvata}
+          onRegistra={() => setFoglio({ modo: 'nuovo' })}
+          onStatistiche={() => statistiche()}
+        />
+      );
+  }
+
+  const scheda: Scheda = schermata.nome === 'dopo' ? 'home' : schermata.nome;
+
   return (
-    <>
+    <div className="con-navigazione">
       <Tattile />
       {schermo}
-    </>
+      <Navigazione attiva={scheda} onVai={(s) => (s === 'statistiche' ? statistiche() : vai({ nome: s }))} />
+      {foglio && (
+        <Registra
+          key={foglio.modo === 'modifica' ? foglio.sessione.id : 'nuovo'}
+          dati={dati}
+          oggi={oggi}
+          modifica={foglio.modo === 'modifica' ? foglio.sessione : undefined}
+          onChiudi={chiudiFoglio}
+          onSalva={foglio.modo === 'modifica' ? salvaModifica : salvaSessione}
+          onElimina={foglio.modo === 'modifica' ? elimina : undefined}
+        />
+      )}
+    </div>
   );
 }

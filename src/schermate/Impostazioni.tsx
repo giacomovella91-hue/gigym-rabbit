@@ -4,7 +4,6 @@ import { cambiaObiettivo } from '../dati/modifica';
 import { obiettivoAl } from '../dati/sessioni';
 import { riepilogo } from '../dati/scambio';
 import type { Dati } from '../dati/tipi';
-import { Indietro } from '../ui/icone';
 import { SceltaObiettivo, type Valori } from '../ui/SceltaObiettivo';
 import { dataBreve } from '../util/data';
 import '../ui/componenti.css';
@@ -15,7 +14,6 @@ interface Props {
   oggi: string;
   installata: boolean;
   prontaOffline: boolean;
-  onIndietro: () => void;
   onImporta: (dati: Dati) => Promise<void>;
   onSalva: (dati: Dati) => Promise<void>;
 }
@@ -24,7 +22,7 @@ type Messaggio = { tipo: 'info' | 'errore'; testo: string } | null;
 
 const sessioniTesto = (n: number) => (n === 1 ? '1 sessione' : `${n} sessioni`);
 
-export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro, onImporta, onSalva }: Props) {
+export function Impostazioni({ dati, oggi, installata, prontaOffline, onImporta, onSalva }: Props) {
   const [messaggio, setMessaggio] = useState<Messaggio>(null);
   const [daImportare, setDaImportare] = useState<Dati | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -86,9 +84,6 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
   return (
     <main className="schermata">
       <header className="testata-secondaria">
-        <button className="pulsante-icona" type="button" onClick={onIndietro} aria-label="Torna al coniglio">
-          <Indietro />
-        </button>
         <h1>Impostazioni</h1>
       </header>
 

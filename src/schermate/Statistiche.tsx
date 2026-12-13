@@ -3,7 +3,6 @@ import { allenamentiPerSettimana, curvaForma, passoTesto, record, sessioniRecent
 import { NOMI_TIPO, type Dati, type Sessione } from '../dati/tipi';
 import type { RisultatoForma } from '../modello/forma';
 import { GraficoForma, GraficoSettimane } from '../ui/Grafici';
-import { Indietro } from '../ui/icone';
 import { dataBreve } from '../util/data';
 import { numeroTesto } from '../util/testi';
 import './impostazioni.css';
@@ -15,14 +14,12 @@ interface Props {
   forma: RisultatoForma;
   /** Esito di una modifica o di un'eliminazione appena fatta. */
   esito: string | null;
-  onIndietro: () => void;
   onModifica: (s: Sessione) => void;
-  onAlbum: () => void;
 }
 
 const PAGINA = 15;
 
-export function Statistiche({ dati, oggi, forma, esito, onIndietro, onModifica, onAlbum }: Props) {
+export function Statistiche({ dati, oggi, forma, esito, onModifica }: Props) {
   const [quante, setQuante] = useState(PAGINA);
   const riquadroEsito = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -38,9 +35,6 @@ export function Statistiche({ dati, oggi, forma, esito, onIndietro, onModifica, 
   return (
     <main className="schermata">
       <header className="testata-secondaria">
-        <button className="pulsante-icona" type="button" onClick={onIndietro} aria-label="Torna al coniglio">
-          <Indietro />
-        </button>
         <h1>Statistiche</h1>
       </header>
 
@@ -122,9 +116,6 @@ export function Statistiche({ dati, oggi, forma, esito, onIndietro, onModifica, 
         )}
       </section>
 
-      <button className="pulsante-secondario" type="button" onClick={onAlbum}>
-        Album · {dati.scoperte.length} / 20
-      </button>
     </main>
   );
 }

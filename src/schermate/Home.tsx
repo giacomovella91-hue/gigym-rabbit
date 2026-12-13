@@ -6,7 +6,6 @@ import type { Dati } from '../dati/tipi';
 import { confronta, leggiVista, salvaVista } from '../dati/vista';
 import type { RisultatoForma } from '../modello/forma';
 import { BarraStati } from '../ui/BarraStati';
-import { Grafico, Ingranaggio } from '../ui/icone';
 import { useConteggio, useMenoMovimento } from '../ui/movimento';
 import { Settimana } from '../ui/Settimana';
 import { dataLunga, daGiornoLocale } from '../util/data';
@@ -18,13 +17,12 @@ interface Props {
   forma: RisultatoForma;
   /** Giorno di una sessione appena salvata: la sua casella fa uno scatto. */
   appenaSalvata: string | null;
-  onImpostazioni: () => void;
   onRegistra: () => void;
   onStatistiche: () => void;
 }
 
 
-export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegistra, onStatistiche }: Props) {
+export function Home({ dati, oggi, forma, appenaSalvata, onRegistra, onStatistiche }: Props) {
   const s = statoConiglio(forma.livello);
   const settimana = settimanaCorrente(dati, oggi);
   const menoMovimento = useMenoMovimento();
@@ -47,14 +45,6 @@ export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegis
             GIGYM <span className="marchio__accento">RABBIT</span>
           </span>
           <span className="etichetta">{dataLunga(daGiornoLocale(oggi))}</span>
-        </div>
-        <div className="home__azioni">
-          <button className="pulsante-icona" type="button" onClick={onStatistiche} aria-label="Statistiche">
-            <Grafico />
-          </button>
-          <button className="pulsante-icona" type="button" onClick={onImpostazioni} aria-label="Impostazioni">
-            <Ingranaggio />
-          </button>
         </div>
       </header>
 

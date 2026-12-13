@@ -84,7 +84,7 @@ interface Dati {
 
 ## Schermate
 
-Navigazione: la Home è il centro e non c'è una barra di schede. Nella Home in alto a destra c'è un'icona impostazioni.
+Navigazione: una barra fissa in basso, sempre visibile, con Home, Statistiche, Album e Impostazioni. La Home è il centro. La registrazione si apre in un pannello sopra la schermata.
 
 1. **Home**
    - In alto: il marchio GIGYM RABBIT e la data.
@@ -93,14 +93,13 @@ Navigazione: la Home è il centro e non c'è una barra di schede. Nella Home in 
    - Barra a 20 segmenti con la scritta "Prossimo stato a 66".
    - La settimana corrente da lunedì a domenica in due righe, Corsa e Palestra, con i giorni allenati in oro e il conteggio di ciascuna ("1/1", "2/3").
    - In basso il pulsante oro "Registra allenamento".
-2. **Registra**
+2. **Registra**, un pannello che sale dal basso con un passo alla volta; scegliere un'opzione porta al passo dopo, alla fine un riepilogo dove ogni riga riapre il suo passo. Le modifiche partono dal riepilogo, con "Elimina allenamento".
    - Tipo (4 pulsanti).
    - Data: oggi per default, modificabile per registrare il giorno prima.
    - Durata a passi di 5 minuti.
    - Fatica da 1 a 10.
    - Per i pesi: lista di esercizi. Lei li aggiunge e li sceglie dal suo catalogo, e serie e ripetizioni sono già compilate con i valori dell'ultima volta. Niente kg.
    - Per la corsa: km, facoltativi.
-   - Note facoltative.
    - Pulsante "Salva e nutri il coniglio".
 3. **Dopo il salvataggio**
    - Usa `effettoSessione`.
@@ -114,7 +113,6 @@ Navigazione: la Home è il centro e non c'è una barra di schede. Nella Home in 
    - Allenamenti contro obiettivo nelle ultime 8 settimane, corsa e palestra affiancate.
    - Record della corsa: passo migliore e distanza più lunga, se ci sono i km.
    - Ultime sessioni, che si possono modificare ed eliminare. L'eliminazione chiede conferma.
-   - Link all'Album.
 5. **Album:** 20 caselle. Gli stati scoperti mostrano sprite, nome e data della scoperta; gli altri solo la sagoma e "???".
 6. **Impostazioni**
    - Obiettivo settimanale: corsa e palestra, da 0 a 7 ciascuno, totale almeno 1.
