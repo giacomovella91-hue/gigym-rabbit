@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { eliminaSessione, modificaSessione } from '../dati/modifica';
 import { registraSessione } from '../dati/registra';
 import {
   nuovoId,
@@ -9,7 +10,9 @@ import {
 import { NOMI_TIPO, TIPI, type Dati, type Esercizio, type Sessione, type Tipo } from '../dati/tipi';
 import { Indietro } from '../ui/icone';
 import { aggiungiGiorni } from '../util/giorni';
-import { leggiNumero, numeroTesto, puntiTesto } from '../util/testi';
+import { dataBreve } from '../util/data';
+import { formaIntera, leggiNumero, numeroTesto, puntiTesto } from '../util/testi';
+import './impostazioni.css';
 import './registra.css';
 
 interface Props {
@@ -17,6 +20,9 @@ interface Props {
   oggi: string;
   onAnnulla: () => void;
   onSalva: (sessione: Sessione) => Promise<void>;
+  /** Sessione da modificare. Senza, è una registrazione nuova. */
+  modifica?: Sessione;
+  onElimina?: (sessione: Sessione) => Promise<void>;
 }
 
 interface RigaEsercizio {
@@ -42,26 +48,36 @@ function riga(e: Esercizio): RigaEsercizio {
   };
 }
 
-export function Registra({ dati, oggi, onAnnulla, onSalva }: Props) {
-  const tipoIniziale = ultimoTipo(dati.sessioni);
+// Funzione stabile: React la chiama solo quando il riquadro compare.
+const scorriInVista = (el: HTMLElement | null) => {
+  el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+};
+
+export function Registra({ dati, oggi, onAnnulla, onSalva, modifica, onElimina }: Props) {
+  const ieri = aggiungiGiorni(oggi, -1);
+  const tipoIniziale = modifica?.tipo ?? ultimoTipo(dati.sessioni);
+  const proposti = valoriProposti(dati.sessioni, tipoIniziale);
   const [tipo, setTipo] = useState<Tipo>(tipoIniziale);
-  const [durata, setDurata] = useState(() => valoriProposti(dati.sessioni, tipoIniziale).durataMin);
-  const [fatica, setFatica] = useState(() => valoriProposti(dati.sessioni, tipoIniziale).fatica);
-  const [sceltaData, setSceltaData] = useState<SceltaData>('oggi');
-  const [altraData, setAltraData] = useState(oggi);
-  const [esercizi, setEsercizi] = useState<RigaEsercizio[]>([]);
+  const [durata, setDurata] = useState(modifica?.durataMin ?? proposti.durataMin);
+  const [fatica, setFatica] = useState(modifica?.fatica ?? proposti.fatica);
+  const [sceltaData, setSceltaData] = useState<SceltaData>(
+    !modifica || modifica.data === oggi ? 'oggi' : modifica.data === ieri ? 'ieri' : 'altro',
+  );
+  const [altraData, setAltraData] = useState(modifica?.data ?? oggi);
+  const [esercizi, setEsercizi] = useState<RigaEsercizio[]>(() => (modifica?.esercizi ?? []).map(riga));
   const [nuovoNome, setNuovoNome] = useState('');
-  const [km, setKm] = useState('');
-  const [note, setNote] = useState('');
+  const [km, setKm] = useState(modifica?.distanzaKm !== undefined ? numeroTesto(modifica.distanzaKm) : '');
+  const [note, setNote] = useState(modifica?.note ?? '');
   const [errore, setErrore] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [confermaElimina, setConfermaElimina] = useState(false);
 
-  const ieri = aggiungiGiorni(oggi, -1);
   const ieriConsentito = ieri >= dati.dataInizio;
   const data = sceltaData === 'oggi' ? oggi : sceltaData === 'ieri' ? ieri : altraData;
 
   function scegliTipo(t: Tipo) {
     setTipo(t);
+    if (modifica) return; // in modifica durata e fatica restano quelle salvate
     const v = valoriProposti(dati.sessioni, t);
     setDurata(v.durataMin);
     setFatica(v.fatica);
@@ -80,21 +96,35 @@ export function Registra({ dati, oggi, onAnnulla, onSalva }: Props) {
 
   // Anteprima: quanto vale questo allenamento, prima di salvarlo.
   const dataValida = data >= dati.dataInizio && data <= oggi;
-  const prova = dataValida
-    ? registraSessione(dati, { id: 'anteprima', data, tipo, durataMin: durata, fatica, creataIl: '' }, oggi)
-    : null;
-  const anteprima = !prova
-    ? 'Scegli un giorno tra l\'inizio e oggi.'
-    : prova.effetto.delta === 0
-      ? 'Vale 0 punti: in quel giorno ne hai già registrate 2, ne contano al massimo 2.'
-      : `Vale ${puntiTesto(prova.effetto.delta)} punti${prova.statiSbloccati.length > 0 ? ' e sblocca un nuovo stato' : ''}.`;
+  let anteprima: string;
+  if (!dataValida) anteprima = 'Scegli un giorno tra l\'inizio e oggi.';
+  else if (modifica) {
+    const m = modificaSessione(dati, { ...modifica, data }, oggi);
+    const a = formaIntera(m.formaPrima);
+    const b = formaIntera(m.formaDopo);
+    anteprima = a === b ? `La forma di oggi resta ${a}.` : `La forma di oggi passa da ${a} a ${b}.`;
+  } else {
+    const prova = registraSessione(dati, { id: 'anteprima', data, tipo, durataMin: durata, fatica, creataIl: '' }, oggi);
+    anteprima =
+      prova.effetto.delta === 0
+        ? 'Vale 0 punti: in quel giorno ne hai già registrate 2, ne contano al massimo 2.'
+        : `Vale ${puntiTesto(prova.effetto.delta)} punti${prova.statiSbloccati.length > 0 ? ' e sblocca un nuovo stato' : ''}.`;
+  }
+  const effettoEliminazione = modifica ? eliminaSessione(dati, modifica.id, oggi) : null;
 
   const nomiInLista = new Set(esercizi.map((e) => e.nome.toLocaleLowerCase('it')));
   const catalogo = dati.catalogoEsercizi.filter((n) => !nomiInLista.has(n.toLocaleLowerCase('it')));
 
   function componi(): Sessione | string {
     if (!(data >= dati.dataInizio && data <= oggi)) return 'Scegli un giorno tra l\'inizio e oggi.';
-    const s: Sessione = { id: nuovoId(), data, tipo, durataMin: durata, fatica, creataIl: new Date().toISOString() };
+    const s: Sessione = {
+      id: modifica?.id ?? nuovoId(),
+      data,
+      tipo,
+      durataMin: durata,
+      fatica,
+      creataIl: modifica?.creataIl ?? new Date().toISOString(),
+    };
     if (tipo === 'corsa') {
       const d = leggiNumero(km);
       if (Number.isNaN(d)) return 'I km non sono un numero valido.';
@@ -140,10 +170,10 @@ export function Registra({ dati, oggi, onAnnulla, onSalva }: Props) {
   return (
     <main className="schermata">
       <header className="testata-secondaria">
-        <button className="pulsante-icona" type="button" onClick={onAnnulla} aria-label="Annulla e torna al coniglio">
+        <button className="pulsante-icona" type="button" onClick={onAnnulla} aria-label="Annulla e torna indietro">
           <Indietro />
         </button>
-        <h1>Registra allenamento</h1>
+        <h1>{modifica ? 'Modifica allenamento' : 'Registra allenamento'}</h1>
       </header>
 
       <form className="schermata" style={{ minHeight: 0, gap: 24 }} onSubmit={salva}>
@@ -334,9 +364,51 @@ export function Registra({ dati, oggi, onAnnulla, onSalva }: Props) {
         )}
 
         <button className="pulsante-principale" type="submit" disabled={salvando}>
-          Salva e nutri il coniglio
+          {modifica ? 'Salva le modifiche' : 'Salva e nutri il coniglio'}
         </button>
       </form>
+
+      {modifica && onElimina && effettoEliminazione && (
+        confermaElimina ? (
+          <section
+            ref={scorriInVista}
+            className="card impostazioni__conferma anim-comparsa"
+            role="dialog"
+            aria-labelledby="t-elimina"
+          >
+            <h2 id="t-elimina">Eliminare l'allenamento del {dataBreve(modifica.data)}?</h2>
+            <p className="testo-2">
+              La forma di oggi passa da {formaIntera(effettoEliminazione.formaPrima)} a{' '}
+              {formaIntera(effettoEliminazione.formaDopo)}. Gli stati già scoperti restano nell'album.
+            </p>
+            <div className="impostazioni__azioni">
+              <button
+                className="pulsante-secondario registra__elimina"
+                type="button"
+                disabled={salvando}
+                onClick={async () => {
+                  setSalvando(true);
+                  try {
+                    await onElimina(modifica);
+                  } catch {
+                    setErrore('Eliminazione non riuscita. Riprova.');
+                    setSalvando(false);
+                  }
+                }}
+              >
+                Elimina
+              </button>
+              <button className="pulsante-secondario" type="button" onClick={() => setConfermaElimina(false)}>
+                Annulla
+              </button>
+            </div>
+          </section>
+        ) : (
+          <button className="pulsante-secondario registra__elimina" type="button" onClick={() => setConfermaElimina(true)}>
+            Elimina allenamento
+          </button>
+        )
+      )}
     </main>
   );
 }

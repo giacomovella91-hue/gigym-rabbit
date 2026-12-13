@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { esporta, leggiFile } from '../dati/file';
+import { cambiaObiettivo } from '../dati/modifica';
+import { obiettivoAl } from '../dati/sessioni';
+import { puntiPerSessione } from '../modello/forma';
+import { puntiTesto } from '../util/testi';
 import { riepilogo } from '../dati/scambio';
 import type { Dati } from '../dati/tipi';
 import { Indietro } from '../ui/icone';
 import { dataBreve } from '../util/data';
+import '../ui/componenti.css';
 import './impostazioni.css';
 
 interface Props {
@@ -13,14 +18,16 @@ interface Props {
   prontaOffline: boolean;
   onIndietro: () => void;
   onImporta: (dati: Dati) => Promise<void>;
+  onSalva: (dati: Dati) => Promise<void>;
 }
 
 type Messaggio = { tipo: 'info' | 'errore'; testo: string } | null;
 
 const sessioniTesto = (n: number) => (n === 1 ? '1 sessione' : `${n} sessioni`);
 
-// Versione provvisoria (fase 3): obiettivo in sola lettura, export e import.
-export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro, onImporta }: Props) {
+const punti = (o: number) => puntiTesto(puntiPerSessione(o)).slice(1);
+
+export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro, onImporta, onSalva }: Props) {
   const [messaggio, setMessaggio] = useState<Messaggio>(null);
   const [daImportare, setDaImportare] = useState<Dati | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -31,6 +38,18 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
     if (daImportare) conferma.current?.scrollIntoView({ block: 'center' });
   }, [daImportare]);
   const attuali = riepilogo(dati);
+  const obiettivoOggi = obiettivoAl(dati, oggi);
+  const [obiettivo, setObiettivo] = useState(obiettivoOggi);
+  const [esitoObiettivo, setEsitoObiettivo] = useState<string | null>(null);
+
+  async function applicaObiettivo() {
+    try {
+      await onSalva(cambiaObiettivo(dati, obiettivo, oggi));
+      setEsitoObiettivo(`Obiettivo aggiornato: ${obiettivo} a settimana. Da oggi ogni allenamento vale ${punti(obiettivo)} punti.`);
+    } catch {
+      setEsitoObiettivo('Salvataggio non riuscito. Riprova.');
+    }
+  }
 
   async function esportaDati() {
     setMessaggio(null);
@@ -77,9 +96,51 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onIndietro
 
       <section className="card" aria-labelledby="titolo-obiettivo">
         <h2 id="titolo-obiettivo" className="etichetta">Obiettivo settimanale</h2>
-        <p>
-          <span className="numero">{attuali.obiettivo}</span> allenamenti a settimana
-        </p>
+        <div className="passi">
+          <button
+            type="button"
+            className="scelta passi__segno"
+            aria-label="Un allenamento in meno"
+            disabled={obiettivo <= 1}
+            onClick={() => {
+              setObiettivo((o) => Math.max(1, o - 1));
+              setEsitoObiettivo(null);
+            }}
+          >
+            −
+          </button>
+          <output className="passi__valore" aria-live="polite">
+            {obiettivo}
+            <small>a settimana</small>
+          </output>
+          <button
+            type="button"
+            className="scelta passi__segno"
+            aria-label="Un allenamento in più"
+            disabled={obiettivo >= 7}
+            onClick={() => {
+              setObiettivo((o) => Math.min(7, o + 1));
+              setEsitoObiettivo(null);
+            }}
+          >
+            +
+          </button>
+        </div>
+        {obiettivo === obiettivoOggi ? (
+          <p className="testo-2">
+            {esitoObiettivo ?? `Con ${obiettivo} a settimana ogni allenamento vale ${punti(obiettivo)} punti.`}
+          </p>
+        ) : (
+          <div className="anim-comparsa impostazioni__azioni">
+            <p className="testo-2">
+              Con {obiettivo} a settimana ogni allenamento vale {punti(obiettivo)} punti (ora {punti(obiettivoOggi)}).
+              Vale da oggi: il passato non cambia.
+            </p>
+            <button className="pulsante-principale" type="button" onClick={applicaObiettivo}>
+              Imposta {obiettivo} a settimana
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="card" aria-labelledby="titolo-dati">

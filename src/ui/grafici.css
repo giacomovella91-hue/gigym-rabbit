@@ -1,0 +1,125 @@
+.grafico {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grafico text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  fill: var(--testo-2);
+}
+
+.grafico__griglia {
+  stroke: var(--bordo);
+  stroke-width: 1;
+}
+
+.grafico__fascia {
+  fill: rgba(226, 184, 74, 0.1);
+}
+
+.grafico__linea {
+  fill: none;
+  stroke: var(--argento);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: grafico-disegna 1200ms steps(16, end) both;
+}
+
+@keyframes grafico-disegna {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.grafico__punto {
+  fill: var(--oro);
+  animation: dissolvenza-dentro 200ms steps(2, end) both;
+}
+
+.grafico__colonna {
+  fill: var(--argento);
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grafico-cresce 480ms steps(6, end) both;
+}
+
+.grafico__colonna--fatto {
+  fill: var(--oro);
+}
+
+@keyframes grafico-cresce {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+.grafico__obiettivo {
+  stroke: var(--oro-chiaro);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.legenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legenda i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.barre-tipo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.barre-tipo li {
+  display: grid;
+  grid-template-columns: 96px 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.barre-tipo__barra {
+  height: 10px;
+  border-radius: 2px;
+  background: var(--bordo);
+  overflow: hidden;
+}
+
+.barre-tipo__barra span {
+  display: block;
+  height: 100%;
+  background: var(--argento);
+  transform-origin: left;
+  animation: barra-cresce 480ms steps(6, end) both;
+}
+
+@keyframes barra-cresce {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grafico__linea,
+  .grafico__colonna,
+  .barre-tipo__barra span {
+    animation: dissolvenza-dentro 300ms linear both;
+  }
+}

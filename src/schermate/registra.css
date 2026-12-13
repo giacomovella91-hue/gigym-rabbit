@@ -88,3 +88,8 @@
   color: var(--oro);
   text-align: center;
 }
+
+.registra__elimina {
+  color: var(--oro-chiaro);
+  border-color: #5a4a22;
+}

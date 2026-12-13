@@ -20,9 +20,19 @@ interface Props {
   appenaSalvata: string | null;
   onImpostazioni: () => void;
   onRegistra: () => void;
+  onStatistiche: () => void;
 }
 
-export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegistra }: Props) {
+const CHIAVE_SUGGERIMENTO = 'gigym-rabbit:statistiche-aperte';
+const suggerimentoVisto = () => {
+  try {
+    return localStorage.getItem(CHIAVE_SUGGERIMENTO) === '1';
+  } catch {
+    return true;
+  }
+};
+
+export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegistra, onStatistiche }: Props) {
   const s = statoConiglio(forma.livello);
   const settimana = settimanaCorrente(dati, oggi);
   const menoMovimento = useMenoMovimento();
@@ -51,7 +61,19 @@ export function Home({ dati, oggi, forma, appenaSalvata, onImpostazioni, onRegis
         </button>
       </header>
 
-      <PannelloConiglio livello={forma.livello} forma={formaMostrata} />
+      <PannelloConiglio
+        livello={forma.livello}
+        forma={formaMostrata}
+        suggerimento={!suggerimentoVisto()}
+        onPancia={() => {
+          try {
+            localStorage.setItem(CHIAVE_SUGGERIMENTO, '1');
+          } catch {
+            // niente
+          }
+          onStatistiche();
+        }}
+      />
 
       <div className="home__stato">
         <h1>{s.nome}</h1>
