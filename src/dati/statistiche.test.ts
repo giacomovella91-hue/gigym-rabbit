@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambiaObiettivo, eliminaSessione, modificaSessione } from './modifica';
+import { cambiaObiettivo, eliminaSessione, modificaSessione, ricomincia } from './modifica';
 import { formaDaDati } from './forma-dati';
 import { registraSessione } from './registra';
 import { obiettivoTotaleAl } from './sessioni';
@@ -104,5 +104,17 @@ describe('modifica ed eliminazione', () => {
     // modificare spostando la data prima dell'inizio fa lo stesso
     const m = modificaSessione(r.dati, { ...r.sessione, data: '2027-01-05' }, '2027-01-10');
     expect(m.dati.dataInizio).toBe('2027-01-05');
+  });
+
+  it('ricomincia da zero: via sessioni e album, restano obiettivo ed esercizi', () => {
+    let d = datiIniziali('2027-01-04', { corsa: 2, palestra: 3 });
+    d = registraSessione({ ...d, catalogoEsercizi: ['Squat'] }, s('2027-01-05'), '2027-01-10').dati;
+    const r = ricomincia(d, '2027-01-10');
+    expect(r.sessioni).toEqual([]);
+    expect(r.scoperte).toEqual([]);
+    expect(r.dataInizio).toBe('2027-01-10');
+    expect(r.obiettivi).toEqual([{ da: '2027-01-10', corsa: 2, palestra: 3 }]);
+    expect(r.catalogoEsercizi).toEqual(['Squat']);
+    expect(formaDaDati(r, '2027-01-10').livello).toBe(7);
   });
 });

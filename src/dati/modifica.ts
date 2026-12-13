@@ -1,7 +1,7 @@
 import { aggiornaScoperte } from './album';
 import { conInizioFino, formaDaDati } from './forma-dati';
-import { aggiungiAlCatalogo } from './sessioni';
-import type { Dati, Obiettivo, Sessione } from './tipi';
+import { aggiungiAlCatalogo, obiettivoAl } from './sessioni';
+import { datiIniziali, type Dati, type Obiettivo, type Sessione } from './tipi';
 
 export interface EsitoModifica {
   dati: Dati;
@@ -47,4 +47,12 @@ export function cambiaObiettivo(dati: Dati, nuovo: Pick<Obiettivo, 'corsa' | 'pa
     ...dati,
     obiettivi: [...dati.obiettivi.filter((o) => o.da !== oggi), { da: oggi, corsa: nuovo.corsa, palestra: nuovo.palestra }],
   };
+}
+
+/**
+ * Ricomincia da zero: via allenamenti e album, il coniglio riparte oggi dallo stato iniziale.
+ * Restano l'obiettivo di oggi e i nomi degli esercizi.
+ */
+export function ricomincia(dati: Dati, oggi: string): Dati {
+  return { ...datiIniziali(oggi, obiettivoAl(dati, oggi)), catalogoEsercizi: [...dati.catalogoEsercizi] };
 }

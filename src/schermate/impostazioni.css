@@ -19,3 +19,15 @@
 .impostazioni__conferma {
   border-color: var(--oro);
 }
+
+.avanzate summary {
+  min-height: var(--tocco-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.avanzate__pericolo {
+  color: var(--oro-chiaro);
+  border-color: #5a4a22;
+}

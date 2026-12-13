@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { esporta, leggiFile } from '../dati/file';
-import { cambiaObiettivo } from '../dati/modifica';
+import { cambiaObiettivo, ricomincia } from '../dati/modifica';
 import { obiettivoAl } from '../dati/sessioni';
 import { riepilogo } from '../dati/scambio';
+import { cancellaVista } from '../dati/vista';
 import type { Dati } from '../dati/tipi';
 import { SceltaObiettivo, type Valori } from '../ui/SceltaObiettivo';
 import { dataBreve } from '../util/data';
@@ -80,6 +81,19 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onImporta,
   }
 
   const nuovi = daImportare && riepilogo(daImportare);
+
+  const [confermaAzzera, setConfermaAzzera] = useState(false);
+  const [esitoAzzera, setEsitoAzzera] = useState<string | null>(null);
+  async function azzera() {
+    try {
+      await onSalva(ricomincia(dati, oggi));
+      cancellaVista();
+      setConfermaAzzera(false);
+      setEsitoAzzera('Fatto. Il coniglio riparte da oggi.');
+    } catch {
+      setEsitoAzzera('Non riuscito. I dati non sono cambiati.');
+    }
+  }
 
   return (
     <main className="schermata">
@@ -172,6 +186,39 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onImporta,
           </div>
         </section>
       )}
+
+      <details className="card avanzate">
+        <summary className="etichetta">Avanzate</summary>
+        {confermaAzzera ? (
+          <div className="impostazioni__azioni anim-comparsa" role="group" aria-label="Conferma">
+            <p>
+              Cancellare {sessioniTesto(attuali.sessioni)} e l'album? Non si può annullare.
+            </p>
+            <button className="pulsante-secondario avanzate__pericolo" type="button" onClick={azzera}>
+              Cancella tutto
+            </button>
+            <button className="pulsante-secondario" type="button" onClick={() => setConfermaAzzera(false)}>
+              Annulla
+            </button>
+          </div>
+        ) : (
+          <button
+            className="pulsante-secondario avanzate__pericolo"
+            type="button"
+            onClick={() => {
+              setEsitoAzzera(null);
+              setConfermaAzzera(true);
+            }}
+          >
+            Ricomincia da zero
+          </button>
+        )}
+        {esitoAzzera && (
+          <p className="testo-2" role="status">
+            {esitoAzzera}
+          </p>
+        )}
+      </details>
 
       <p className="etichetta diagnostica">
         v{__VERSIONE__} · {installata ? 'App installata' : 'Nel browser'} ·{' '}

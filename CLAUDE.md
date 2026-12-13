@@ -116,6 +116,7 @@ Navigazione: una barra fissa in basso, sempre visibile, con Home, Storico, Stati
    - Obiettivo settimanale: corsa e palestra, da 0 a 7 ciascuno, totale almeno 1.
    - Esporta e importa i dati.
    - Una riga che ricorda di fare l'export prima di cambiare telefono.
+   - Avanzate (chiusa): "Ricomincia da zero", con conferma. Cancella allenamenti e album, il coniglio riparte oggi dallo stato 7; restano obiettivo e nomi degli esercizi.
 7. **Primo avvio** (solo nell'app installata): una schermata con il coniglio dello stato 7 e la scelta dell'obiettivo, corsa 1 e palestra 2 per default. `dataInizio` è oggi.
 
 ## Stile

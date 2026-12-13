@@ -20,6 +20,14 @@ export function leggiVista(): Vista | null {
   }
 }
 
+export function cancellaVista(): void {
+  try {
+    localStorage.removeItem(CHIAVE);
+  } catch {
+    // niente
+  }
+}
+
 export function salvaVista(v: Vista): void {
   try {
     localStorage.setItem(CHIAVE, JSON.stringify(v));
