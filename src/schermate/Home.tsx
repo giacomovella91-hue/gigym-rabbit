@@ -36,7 +36,7 @@ export function Home({ installata, prontaOffline }: Props) {
           Registra allenamento
         </button>
         <p className="etichetta home__diagnostica">
-          v0.1 · {installata ? 'App installata' : 'Nel browser'} · {prontaOffline ? 'Pronta offline' : 'Non ancora offline'}
+          v0.2 · {installata ? 'App installata' : 'Nel browser'} · {prontaOffline ? 'Pronta offline' : 'Non ancora offline'}
         </p>
       </div>
     </main>
