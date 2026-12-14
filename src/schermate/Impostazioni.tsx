@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { esporta, leggiFile } from '../dati/file';
-import { cambiaObiettivo, ricomincia } from '../dati/modifica';
+import { cambiaObiettivo, periodoTemporaneo, ricomincia } from '../dati/modifica';
 import { obiettivoAl } from '../dati/sessioni';
 import { riepilogo } from '../dati/scambio';
 import { cancellaVista } from '../dati/vista';
 import type { Dati } from '../dati/tipi';
 import { SceltaObiettivo, type Valori } from '../ui/SceltaObiettivo';
 import { dataBreve } from '../util/data';
+import { aggiungiGiorni } from '../util/giorni';
 import '../ui/componenti.css';
 import './impostazioni.css';
 
@@ -38,10 +39,18 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onImporta,
   const [obiettivo, setObiettivo] = useState<Valori>({ corsa: obiettivoOggi.corsa, palestra: obiettivoOggi.palestra });
   const [esitoObiettivo, setEsitoObiettivo] = useState<string | null>(null);
   const cambiato = obiettivo.corsa !== obiettivoOggi.corsa || obiettivo.palestra !== obiettivoOggi.palestra;
+  const periodo = periodoTemporaneo(dati, oggi);
+  // Per un periodo (es. un infortunio): poi torna da solo l'obiettivo abituale.
+  const [temporaneo, setTemporaneo] = useState(false);
+  const [fino, setFino] = useState(aggiungiGiorni(oggi, 20));
+  const finoMax = aggiungiGiorni(oggi, 180);
+  const finoValido = fino >= oggi && fino <= finoMax;
 
-  async function applicaObiettivo() {
+  async function applicaObiettivo(nuovo = obiettivo, finoAl = temporaneo ? fino : undefined) {
     try {
-      await onSalva(cambiaObiettivo(dati, obiettivo, oggi));
+      await onSalva(cambiaObiettivo(dati, nuovo, oggi, finoAl));
+      setObiettivo({ corsa: nuovo.corsa, palestra: nuovo.palestra });
+      setTemporaneo(false);
       setEsitoObiettivo('Salvato.');
     } catch {
       setEsitoObiettivo('Salvataggio non riuscito. Riprova.');
@@ -111,15 +120,48 @@ export function Impostazioni({ dati, oggi, installata, prontaOffline, onImporta,
           }}
         />
         {cambiato ? (
-          <button className="pulsante-principale anim-comparsa" type="button" onClick={applicaObiettivo}>
-            Salva, vale da oggi
-          </button>
+          <div className="obiettivo__salva anim-comparsa">
+            <div className="scelte obiettivo__durata" role="group" aria-label="Per quanto tempo">
+              <button type="button" className="scelta" aria-pressed={!temporaneo} onClick={() => setTemporaneo(false)}>
+                Da oggi
+              </button>
+              <button type="button" className="scelta" aria-pressed={temporaneo} onClick={() => setTemporaneo(true)}>
+                Per un periodo
+              </button>
+            </div>
+            {temporaneo && (
+              <label className="obiettivo__fino">
+                <span className="etichetta">Fino al</span>
+                <input className="campo" type="date" min={oggi} max={finoMax} value={fino} onChange={(e) => setFino(e.target.value)} />
+              </label>
+            )}
+            <button
+              className="pulsante-principale"
+              type="button"
+              disabled={temporaneo && !finoValido}
+              onClick={() => applicaObiettivo()}
+            >
+              Salva
+            </button>
+          </div>
         ) : (
-          esitoObiettivo && (
-            <p className="testo-2" role="status">
-              {esitoObiettivo}
-            </p>
-          )
+          <>
+            {periodo && (
+              <div className="obiettivo__periodo">
+                <p className="testo-2">
+                  Fino al {dataBreve(periodo.fino)}, poi corsa {periodo.poi.corsa} · palestra {periodo.poi.palestra}
+                </p>
+                <button className="pulsante-secondario" type="button" onClick={() => applicaObiettivo(periodo.poi, undefined)}>
+                  Torna subito
+                </button>
+              </div>
+            )}
+            {esitoObiettivo && (
+              <p className="testo-2" role="status">
+                {esitoObiettivo}
+              </p>
+            )}
+          </>
         )}
       </section>
 

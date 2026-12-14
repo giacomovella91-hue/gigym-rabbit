@@ -1,4 +1,3 @@
-import { PARAMETRI } from '../modello/forma';
 import { aggiungiGiorni, lunediDi } from '../util/giorni';
 import { categoria, totale, type Dati, type Esercizio, type Obiettivo, type Sessione, type Tipo } from './tipi';
 
@@ -80,10 +79,10 @@ export interface Conteggio {
  */
 export function contaSettimana(sessioni: readonly Sessione[], lunedi: string): { giorni: GiornoSettimana[]; fatte: Conteggio } {
   const giorni: GiornoSettimana[] = Array.from({ length: 7 }, (_, i) => ({ data: aggiungiGiorni(lunedi, i), corsa: 0, palestra: 0 }));
-  const ordinate = [...sessioni].sort((a, b) => a.creataIl.localeCompare(b.creataIl));
-  for (const s of ordinate) {
+  // contano i giorni: più attività della stessa categoria nello stesso giorno valgono 1
+  for (const s of sessioni) {
     const g = giorni.find((x) => x.data === s.data);
-    if (g && g.corsa + g.palestra < PARAMETRI.maxSessioniGiorno) g[categoria(s.tipo)]++;
+    if (g) g[categoria(s.tipo)] = 1;
   }
   const fatte = giorni.reduce((t, g) => ({ corsa: t.corsa + g.corsa, palestra: t.palestra + g.palestra }), { corsa: 0, palestra: 0 });
   return { giorni, fatte };

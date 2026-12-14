@@ -226,8 +226,8 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
       if (x !== y) valore = `Forma ${x} → ${y}`;
     } else {
       const prova = registraSessione(dati, { id: 'anteprima', data, tipo, durataMin: durata, fatica, creataIl: '' }, oggi);
-      valore = puntiTesto(prova.effetto.delta);
-      if (prova.effetto.delta === 0) notaValore = 'Contano 2 allenamenti al giorno';
+      valore = prova.effetto.delta === 0 ? '' : puntiTesto(prova.effetto.delta);
+      if (prova.effetto.delta === 0) notaValore = 'Giorno già contato';
       else if (prova.statiSbloccati.length > 0) notaValore = 'Nuovo stato';
     }
   }
@@ -471,9 +471,9 @@ export function Registra({ dati, oggi, onChiudi, onSalva, modifica, onElimina }:
               </li>
             ))}
           </ul>
-          {valore && (
+          {(valore || notaValore) && (
             <p className="registra__anteprima" aria-live="polite">
-              <span className="registra__punti">{valore}</span>
+              {valore && <span className="registra__punti">{valore}</span>}
               {notaValore && <span className="etichetta">{notaValore}</span>}
             </p>
           )}

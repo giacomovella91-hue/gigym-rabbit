@@ -94,6 +94,11 @@
   grid-template-columns: 1fr 1fr;
 }
 
+/* con un numero dispari di tipi, l'ultimo prende tutta la riga */
+.registra__tipi > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 .registra__date {
   grid-template-columns: repeat(3, 1fr);
 }

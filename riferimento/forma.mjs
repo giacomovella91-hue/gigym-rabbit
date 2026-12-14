@@ -9,7 +9,7 @@ export const PARAMETRI = {
   sogliaSalita: 1,      // sale quando forma >= livello*5 + 1
   sogliaDiscesa: 6,     // scende quando forma < (livello-1)*5 - 6
   formaRegime: 70,      // forma media a cui tende chi rispetta l'obiettivo
-  maxSessioniGiorno: 2, // oltre la seconda sessione nello stesso giorno non conta
+  maxSessioniGiorno: 1, // conta il giorno: altre sessioni nello stesso giorno non danno punti
   formaMax: 100,
 };
 

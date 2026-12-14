@@ -165,7 +165,7 @@ export function Home({ dati, oggi, forma, festa, avviso, onRegistra, onStatistic
             aria-label="Allenamento salvato"
           >
             <span className="home__salvato-testo">
-              <span className="home__punti">{puntiTesto(effetto!.delta)}</span>
+              <span className="home__punti">{effetto!.delta === 0 ? 'Già contato' : puntiTesto(effetto!.delta)}</span>
               <span>
                 {NOMI_TIPO[festa.sessione.tipo]} · {giorno}
               </span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cambiaObiettivo, eliminaSessione, modificaSessione, ricomincia } from './modifica';
+import { cambiaObiettivo, eliminaSessione, modificaSessione, periodoTemporaneo, ricomincia } from './modifica';
 import { formaDaDati } from './forma-dati';
 import { registraSessione } from './registra';
 import { obiettivoTotaleAl } from './sessioni';
@@ -21,7 +21,7 @@ describe('statistiche', () => {
     expect(c[0].data).toBe('2026-10-19');
   });
 
-  it('settimane: corsa e palestra, al massimo 2 al giorno, obiettivo della settimana', () => {
+  it('settimane: giorni di corsa e di palestra, obiettivo della settimana', () => {
     const dati = {
       dataInizio: '2026-12-01',
       obiettivi: [{ da: '2027-01-01', corsa: 1, palestra: 2 }, { da: '2027-01-13', corsa: 1, palestra: 3 }],
@@ -93,6 +93,22 @@ describe('modifica ed eliminazione', () => {
     expect(d.obiettivi).toEqual([{ da: '2027-01-04', corsa: 1, palestra: 2 }, { da: '2027-01-10', corsa: 2, palestra: 3 }]);
     expect(obiettivoTotaleAl(d, '2027-01-09')).toBe(3);
     expect(obiettivoTotaleAl(d, '2027-01-10')).toBe(5);
+  });
+
+  it('obiettivo temporaneo: vale fino a una data, poi torna quello abituale', () => {
+    let d = datiIniziali('2027-01-04'); // corsa 1, palestra 2
+    d = cambiaObiettivo(d, { corsa: 0, palestra: 2 }, '2027-01-10', '2027-01-31');
+    expect(obiettivoTotaleAl(d, '2027-01-31')).toBe(2);
+    expect(obiettivoTotaleAl(d, '2027-02-01')).toBe(3);
+    expect(periodoTemporaneo(d, '2027-01-12')).toEqual({ fino: '2027-01-31', poi: { da: '2027-02-01', corsa: 1, palestra: 2 } });
+    expect(periodoTemporaneo(d, '2027-02-01')).toBeNull();
+    // cambiarlo di nuovo durante il periodo tiene lo stesso ritorno
+    const d2 = cambiaObiettivo(d, { corsa: 0, palestra: 3 }, '2027-01-15', '2027-01-25');
+    expect(d2.obiettivi.at(-1)).toEqual({ da: '2027-01-26', corsa: 1, palestra: 2 });
+    // un cambio "da oggi in poi" toglie il ritorno programmato
+    const d3 = cambiaObiettivo(d, { corsa: 1, palestra: 3 }, '2027-01-15');
+    expect(periodoTemporaneo(d3, '2027-01-15')).toBeNull();
+    expect(obiettivoTotaleAl(d3, '2027-03-01')).toBe(4);
   });
 
   it('una sessione prima dell\'inizio sposta l\'inizio e aggiunge punti', () => {

@@ -10,7 +10,7 @@ export interface Parametri {
   sogliaSalita: number; // sale quando forma >= livello*5 + 1
   sogliaDiscesa: number; // scende quando forma < (livello-1)*5 - 6
   formaRegime: number; // forma media a cui tende chi rispetta l'obiettivo
-  maxSessioniGiorno: number; // oltre la seconda sessione nello stesso giorno non conta
+  maxSessioniGiorno: number; // sessioni che danno punti nello stesso giorno
   formaMax: number;
 }
 
@@ -22,7 +22,7 @@ export const PARAMETRI: Readonly<Parametri> = {
   sogliaSalita: 1,
   sogliaDiscesa: 6,
   formaRegime: 70,
-  maxSessioniGiorno: 2,
+  maxSessioniGiorno: 1,
   formaMax: 100,
 };
 

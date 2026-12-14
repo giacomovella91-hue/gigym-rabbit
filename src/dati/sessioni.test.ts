@@ -64,20 +64,21 @@ describe('esercizi', () => {
 describe('settimana corrente', () => {
   const obiettivi = [{ da: '2027-01-01', corsa: 1, palestra: 2 }, { da: '2027-01-11', corsa: 2, palestra: 2 }];
 
-  it('va da lunedì a domenica e conta al massimo 2 sessioni al giorno', () => {
+  it('va da lunedì a domenica e conta i giorni per categoria', () => {
     // mercoledì 13 gennaio 2027
     const sessioni = [
       s('2027-01-10'), // domenica della settimana prima
       s('2027-01-11', { tipo: 'corsa' }),
       s('2027-01-13', { tipo: 'yoga' }), s('2027-01-13', { tipo: 'corsa' }), s('2027-01-13', { tipo: 'pesi' }),
+      s('2027-01-14', { tipo: 'pesi' }), s('2027-01-14', { tipo: 'corsi' }),
     ];
     const w = settimanaCorrente({ sessioni, obiettivi }, '2027-01-13');
     expect(w.giorni.map((g) => g.data)).toEqual([
       '2027-01-11', '2027-01-12', '2027-01-13', '2027-01-14', '2027-01-15', '2027-01-16', '2027-01-17',
     ]);
-    // la terza del 13 non conta: valgono le prime due registrate
-    expect(w.giorni.map((g) => [g.corsa, g.palestra])).toEqual([[1, 0], [0, 0], [1, 1], [0, 0], [0, 0], [0, 0], [0, 0]]);
-    expect(w.fatte).toEqual({ corsa: 2, palestra: 1 });
+    // yoga e pesi del 13 sono un giorno di palestra; pesi e corso del 14 anche
+    expect(w.giorni.map((g) => [g.corsa, g.palestra])).toEqual([[1, 0], [0, 0], [1, 1], [0, 1], [0, 0], [0, 0], [0, 0]]);
+    expect(w.fatte).toEqual({ corsa: 2, palestra: 2 });
     expect(w.obiettivo).toEqual({ da: '2027-01-11', corsa: 2, palestra: 2 });
   });
 

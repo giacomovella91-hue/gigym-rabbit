@@ -820,7 +820,7 @@
    }
   },
   {
-   "nome": "3 sessioni nello stesso giorno (ne contano 2)",
+   "nome": "3 sessioni nello stesso giorno (ne conta 1)",
    "input": {
     "sessioni": [
      {
@@ -844,10 +844,10 @@
     "oggi": "2027-01-04"
    },
    "atteso": {
-    "forma": 43.229,
-    "livello": 9,
-    "livelloMax": 9,
-    "prossimaSoglia": 46,
+    "forma": 36.6143,
+    "livello": 8,
+    "livelloMax": 8,
+    "prossimaSoglia": 41,
     "cambiDiLivello": []
    }
   }

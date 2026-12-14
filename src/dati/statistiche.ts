@@ -11,7 +11,7 @@ export function curvaForma(storico: readonly GiornoStorico[], oggi: string, gior
 
 export interface Settimana {
   lunedi: string;
-  fatte: Conteggio; // al massimo 2 al giorno, come nel modello
+  fatte: Conteggio; // giorni con almeno un'attività di quella categoria
   obiettivo: Obiettivo;
 }
 

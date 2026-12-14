@@ -236,3 +236,22 @@ textarea.campo {
   font-size: 13px;
   font-weight: 400;
 }
+
+/* Salvataggio dell'obiettivo: da oggi o per un periodo */
+.obiettivo__salva,
+.obiettivo__periodo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.obiettivo__durata {
+  grid-template-columns: 1fr 1fr;
+}
+
+.obiettivo__fino {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

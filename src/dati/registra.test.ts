@@ -24,12 +24,13 @@ describe('registraSessione', () => {
     expect(r.dati.sessioni).toHaveLength(1);
   });
 
-  it('due sessioni lo stesso giorno: anche gli stati saltati sono sbloccati', () => {
-    const d = { ...datiIniziali('2027-01-04'), sessioni: [s('2027-01-04')] };
+  it('un salto di più stati: anche quelli saltati sono sbloccati', () => {
+    // obiettivo 1: una sessione vale circa 19,8 punti, da 30 a 49,8
+    const d = datiIniziali('2027-01-04', { corsa: 0, palestra: 1 });
     const r = registraSessione(d, s('2027-01-04'), '2027-01-04');
-    expect(r.effetto.livelloPrima).toBe(8);
-    expect(r.effetto.livelloDopo).toBe(9);
-    expect(r.statiSbloccati).toEqual([9]);
+    expect(r.effetto.livelloPrima).toBe(7);
+    expect(r.effetto.livelloDopo).toBe(10);
+    expect(r.statiSbloccati).toEqual([8, 9, 10]);
   });
 
   it('uno stato già nell\'album non risulta sbloccato di nuovo', () => {
@@ -40,8 +41,8 @@ describe('registraSessione', () => {
     expect(r.statiSbloccati).toEqual([]);
   });
 
-  it('la terza sessione del giorno non aggiunge punti', () => {
-    const d = { ...datiIniziali('2027-01-04'), sessioni: [s('2027-01-04'), s('2027-01-04')] };
+  it('conta il giorno: la seconda sessione dello stesso giorno non aggiunge punti', () => {
+    const d = { ...datiIniziali('2027-01-04'), sessioni: [s('2027-01-04')] };
     const r = registraSessione(d, s('2027-01-04'), '2027-01-04');
     expect(r.effetto.delta).toBe(0);
   });

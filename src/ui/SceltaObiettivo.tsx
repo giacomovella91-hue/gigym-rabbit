@@ -8,7 +8,7 @@ export interface Valori {
 
 const VOCI: { categoria: Categoria; nome: string; sotto: string }[] = [
   { categoria: 'corsa', nome: 'Corsa', sotto: '' },
-  { categoria: 'palestra', nome: 'Palestra', sotto: 'Pesi, yoga, corsi' },
+  { categoria: 'palestra', nome: 'Palestra', sotto: 'Pesi, cardio, yoga, corsi' },
 ];
 
 /** Due contatori, corsa e palestra, a settimana. Il totale non scende sotto 1. */

@@ -1,6 +1,6 @@
-export type Tipo = 'pesi' | 'corsa' | 'yoga' | 'corsi';
+export type Tipo = 'pesi' | 'corsa' | 'cardio' | 'yoga' | 'corsi';
 
-export const TIPI: readonly Tipo[] = ['pesi', 'corsa', 'yoga', 'corsi'];
+export const TIPI: readonly Tipo[] = ['pesi', 'corsa', 'cardio', 'yoga', 'corsi'];
 
 export interface Esercizio {
   nome: string;
@@ -26,7 +26,7 @@ export interface Scoperta {
   data: string;
 }
 
-/** Obiettivo settimanale, diviso tra corsa e palestra (pesi, yoga, corsi). */
+/** Obiettivo settimanale, diviso tra corsa e palestra (pesi, cardio, yoga, corsi). */
 export interface Obiettivo {
   da: string;
   corsa: number;
@@ -70,6 +70,7 @@ export function datiIniziali(
 export const NOMI_TIPO: Record<Tipo, string> = {
   pesi: 'Pesi',
   corsa: 'Corsa',
+  cardio: 'Cardio',
   yoga: 'Yoga/Pilates',
   corsi: 'Corsi',
 };
