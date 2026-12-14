@@ -16,6 +16,7 @@ interface Props {
 }
 
 const SETTIMANE = 8;
+const giorniTesto = (n: number) => (n === 1 ? '1 giorno' : `${n} giorni`);
 const giornoBreve = (d: string) => dataBreve(d).replace(/ \d{4}$/, '');
 
 /** Tutti gli allenamenti, dal più recente, divisi per settimana. Toccandone uno si modifica. */
@@ -55,7 +56,7 @@ export function Storico({ dati, oggi, avviso, onModifica }: Props) {
           <section key={g.lunedi} className="card statistiche__sezione" aria-label={titolo(g.lunedi)}>
             <h2 className="etichetta storico__titolo">
               <span>{titolo(g.lunedi)}</span>
-              <span>{g.sessioni.length}</span>
+              <span>{giorniTesto(new Set(g.sessioni.map((s) => s.data)).size)}</span>
             </h2>
             <ul className="sessioni">
               {g.sessioni.map((s) => (

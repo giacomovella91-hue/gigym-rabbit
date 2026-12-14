@@ -9,10 +9,11 @@ const s = (data: string, extra: Partial<Sessione> = {}): Sessione => ({
 const corsa = (data: string, km: number | undefined, min: number) => s(data, { tipo: 'corsa', distanzaKm: km, durataMin: min });
 
 describe('progressi', () => {
-  it('totali della settimana: km, tempo, passo medio solo sulle corse con i km', () => {
-    const t = totaliSettimana([corsa('2027-01-04', 5, 30), corsa('2027-01-06', 10, 50), corsa('2027-01-07', undefined, 20), s('2027-01-05', { tipo: 'yoga', durataMin: 60 }), s('2027-01-11')], '2027-01-04');
+  it('totali della settimana: giorni, km, tempo, passo medio solo sulle corse con i km', () => {
+    const t = totaliSettimana([corsa('2027-01-04', 5, 30), corsa('2027-01-06', 10, 50), corsa('2027-01-07', undefined, 20), s('2027-01-05', { tipo: 'yoga', durataMin: 60 }), s('2027-01-05', { tipo: 'cardio', durataMin: 20 }), s('2027-01-11')], '2027-01-04');
     expect(t.corsa).toEqual({ volte: 3, km: 15, min: 100, passo: 80 / 15 });
-    expect(t.palestra).toEqual({ volte: 1, min: 60 });
+    // yoga e cardio dello stesso giorno: un ingresso in palestra, minuti sommati
+    expect(t.palestra).toEqual({ volte: 1, min: 80 });
   });
 
   it('confronto: questa settimana fino a oggi, la scorsa intera', () => {

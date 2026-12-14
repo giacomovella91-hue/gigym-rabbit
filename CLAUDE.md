@@ -106,9 +106,9 @@ Navigazione: una barra fissa in basso, sempre visibile, con Home, Storico, Stati
    - Il pannello si chiude e il coniglio festeggia nella Home: salto, forma che sale da prima a dopo, barra che si riempie.
    - Se è stato sbloccato un nuovo stato, l'animazione di scoperta e "Nuovo stato · 13/20" accanto al nome.
    - Un riquadro con i punti ("+6,6"), tipo e giorno, e i pulsanti Modifica e Annulla (Annulla elimina subito l'allenamento appena salvato). Se batte un record (passo, distanza, kg di un esercizio), una riga in più; la prima volta non è un record.
-   - **Storico:** tutti gli allenamenti per settimana; toccandone uno si modifica o si elimina (con conferma).
+   - **Storico:** tutti gli allenamenti per settimana, con i giorni allenati di ciascuna; toccandone uno si modifica o si elimina (con conferma).
 4. **Statistiche**, dall'alto
-   - Questa settimana contro la scorsa: km, passo medio, tempo di corsa, volte e tempo in palestra; in oro dove va meglio.
+   - Questa settimana contro la scorsa: km, passo medio, tempo di corsa, volte e tempo in palestra; in oro dove va meglio. Le volte sono giorni (più attività nello stesso giorno sono un ingresso in palestra), i minuti si sommano.
    - Corsa: km a settimana nelle ultime 8, con il passo medio sotto ogni colonna; record di passo e di distanza.
    - Esercizi: ultima volta (serie × ripetizioni · kg), quante volte, kg guadagnati dalla prima, record; toccandone uno si apre la sua storia.
    - Allenamenti contro obiettivo nelle ultime 8 settimane, corsa e palestra affiancate.

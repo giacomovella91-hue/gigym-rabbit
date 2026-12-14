@@ -8,29 +8,34 @@ const ordina = (sessioni: readonly Sessione[]) =>
 const chiave = (nome: string) => nome.trim().replace(/\s+/g, ' ').toLocaleLowerCase('it');
 
 export interface Totali {
+  /** volte = giorni con almeno un'attività di quella categoria, come per il coniglio */
   corsa: { volte: number; km: number; min: number; /** min/km sulle corse con i km, null se nessuna */ passo: number | null };
   palestra: { volte: number; min: number };
 }
 
-/** Totali di una settimana, da `lunedi` a `fino` (domenica se omesso). Qui contano tutte le sessioni. */
+/** Totali di una settimana, da `lunedi` a `fino` (domenica se omesso). Le volte sono giorni; km e minuti si sommano. */
 export function totaliSettimana(sessioni: readonly Sessione[], lunedi: string, fino?: string): Totali {
   const ultimo = fino ?? aggiungiGiorni(lunedi, 6);
   const t: Totali = { corsa: { volte: 0, km: 0, min: 0, passo: null }, palestra: { volte: 0, min: 0 } };
   let minConKm = 0;
+  const giorniCorsa = new Set<string>();
+  const giorniPalestra = new Set<string>();
   for (const s of sessioni) {
     if (s.data < lunedi || s.data > ultimo) continue;
     if (categoria(s.tipo) === 'corsa') {
-      t.corsa.volte++;
+      giorniCorsa.add(s.data);
       t.corsa.min += s.durataMin;
       if (s.distanzaKm && s.distanzaKm > 0) {
         t.corsa.km += s.distanzaKm;
         minConKm += s.durataMin;
       }
     } else {
-      t.palestra.volte++;
+      giorniPalestra.add(s.data);
       t.palestra.min += s.durataMin;
     }
   }
+  t.corsa.volte = giorniCorsa.size;
+  t.palestra.volte = giorniPalestra.size;
   if (t.corsa.km > 0) t.corsa.passo = minConKm / t.corsa.km;
   t.corsa.km = Math.round(t.corsa.km * 100) / 100;
   return t;
